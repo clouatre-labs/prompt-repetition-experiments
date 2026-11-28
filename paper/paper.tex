@@ -481,7 +481,7 @@ Pooled over models by effect, the unweighted mean of the two $r$ values is posit
 
 Arm means are close on both scales: mean \texttt{primary\_total} 1.3818 in control against 1.3671 in treatment, medians 1.6099 and 1.2916, and pass proportion 0.5278 against 0.5098 with overlapping Wilson intervals.
 The per-model $n$ differ in the treatment arm because two treatment runs of \texttt{claude-haiku-5-5} were excluded (four of \texttt{claude-haiku-4-5}: two per arm).
-The difference between the two per-model effects, $0.1667 - (-0.0069)$, is exploratory and untested; both per-model intervals contain the other model's point estimate, so the data do not distinguish the models.
+The effect for \texttt{claude-haiku-4-5} exceeds that for \texttt{claude-haiku-5-5} by $0.1667 - (-0.0069) = 0.17$; this between-model contrast was not pre-registered and is not tested. Each model's interval contains the other model's point estimate, so the data do not distinguish the models.
 
 \subsection{Secondary outcomes and cost}
 \label{subsec:exp5cost}
@@ -596,9 +596,11 @@ These findings do not extend to the positional-retrieval and multiple-choice set
 
 \noindent\textbf{Use of large language models.} Three uses are declared. (1) \emph{LLMs as subjects:} all delegates in Experiments~1 to~5 were LLM agents (Claude Haiku~4.5, Mercury 2.5 Preview, Claude Haiku~5-5) working under the conditions described above; their outputs are the study's data. (2) \emph{LLM as judge, Part~I only:} the rubric scores of Experiments~1 to~4 were produced by a single Claude Haiku~4.5 judge, with the limited second-judge checks reported in Section~\ref{subsec:scoring-validation} and Section~\ref{subsec:exp4results}. Experiment~5 has no LLM judge. (3) \emph{LLM-based coding assistance:} LLM-based coding assistants were used in building the experiment harnesses, scorers and analysis scripts. The test suites shipped with the Experiment~5 harness, scorer and analysis code (18, 16 and 56 tests) are the verification of that code, and no paper text is LLM-generated.
 
-\noindent\textbf{Data availability.} The dataset is archived at
+\noindent\textbf{Data availability.} All data are in the Zenodo record
 \href{https://doi.org/10.5281/zenodo.19696593}{DOI:\allowbreak{}10.5281/zenodo.19696593}
-\citep{clouatre2026dataset}. The Experiment~5 pre-registration is version 1.1.0 of that record (\href{https://doi.org/10.5281/zenodo.24611615}{DOI:\allowbreak{}10.5281/zenodo.24611615}, published 2026-11-27 before the main run) \citep{clouatre2026prereg}; the main-run data (outputs, scores and analysis output) are published as version 1.2.0 (\href{https://doi.org/EXP5-DATA-DOI}{DOI:\allowbreak{}EXP5-DATA-DOI}). A preprint of this manuscript is archived at
+(concept DOI for all versions) \citep{clouatre2026dataset}.
+Version 1.1.0 (\href{https://doi.org/10.5281/zenodo.24611615}{DOI:\allowbreak{}10.5281/zenodo.24611615}, published 2026-11-27, before the main run) is the Experiment~5 pre-registration \citep{clouatre2026prereg}; version 1.2.0 adds the Experiment~5 main-run outputs, scores and analysis output.
+A preprint of this manuscript is archived at
 \href{https://doi.org/10.5281/zenodo.20039271}{DOI:\allowbreak{}10.5281/zenodo.20039271}.
 
 \bibliographystyle{abbrvnat}
