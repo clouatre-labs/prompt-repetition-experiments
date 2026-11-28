@@ -134,7 +134,7 @@ exp_configs = [
     ("exp3-kotlin-grammar",      "Exp 3: Kotlin Grammar"),
 ]
 
-fig, axes = plt.subplots(1, 3, figsize=(15, 5), sharey=False)
+fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.7), sharey=False)
 
 for ax, (exp_dir, title) in zip(axes, exp_configs):
     data = load_per_group_criteria(exp_dir)
@@ -173,25 +173,27 @@ for ax, (exp_dir, title) in zip(axes, exp_configs):
                     fontsize=11, color="gray")
 
     ax.set_xticks(x)
-    ax.set_xticklabels(short_labels, fontsize=9)
+    ax.set_xticklabels(short_labels, fontsize=8)
     ax.set_ylim(0, 1.15)
-    ax.set_title(title, fontsize=10, fontweight="bold")
+    ax.set_title(title, fontsize=9, fontweight="bold")
     if ax is axes[0]:
-        ax.set_ylabel("Pass rate")
-    ax.legend(fontsize=8)
+        ax.set_ylabel("Pass rate", fontsize=8)
+    ax.tick_params(labelsize=7)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
-plt.suptitle("Per-criterion pass rates: control vs. treatment (Wilson 95% CI)",
-             fontsize=11)
-plt.tight_layout()
+fig.legend(*axes[0].get_legend_handles_labels(), fontsize=7, loc="upper right", ncol=2,
+           frameon=False)
+fig.suptitle("Per-criterion pass rates: control vs. treatment (Wilson 95% CI)",
+             fontsize=9, x=0.02, ha="left")
+fig.tight_layout(rect=(0, 0, 1, 0.93))
 plt.savefig(FIGS / "pass-rates.png", dpi=150, bbox_inches="tight")
 plt.close()
 print("pass-rates.png written")
 
 # ---- Figure 2: token usage box plots ----
 
-fig, axes = plt.subplots(1, 3, figsize=(12, 4))
+fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.8))
 
 for ax, (exp_dir, title) in zip(axes, exp_configs):
     ctrl_tok, trt_tok = load_token_runs(exp_dir)
@@ -203,14 +205,15 @@ for ax, (exp_dir, title) in zip(axes, exp_configs):
     bp["boxes"][1].set_facecolor("#ee854a"); bp["boxes"][1].set_alpha(0.7)
 
     ax.set_title(title, fontsize=9, fontweight="bold")
+    ax.tick_params(labelsize=7)
     if ax is axes[0]:
-        ax.set_ylabel("Total tokens")
+        ax.set_ylabel("Total tokens", fontsize=8)
     ax.yaxis.set_major_formatter(
         plt.FuncFormatter(lambda v, _: f"{v/1e6:.1f}M" if v >= 1e6 else f"{v/1e3:.0f}k"))
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
-plt.suptitle("Total token usage by group and experiment", fontsize=11)
+plt.suptitle("Total token usage by group and experiment", fontsize=9)
 plt.tight_layout()
 plt.savefig(FIGS / "token-efficiency.png", dpi=150, bbox_inches="tight")
 plt.close()
@@ -249,11 +252,11 @@ for exp in ["exp1", "exp2", "exp3"]:
     deltas = [(t - ctrl_mean) / ctrl_mean * 100 for _, t in runs]
     centroids[exp] = (np.mean(msgs), np.mean(deltas))
 
-fig, ax = plt.subplots(figsize=(7, 4.2))
+fig, ax = plt.subplots(figsize=(5.6, 3.3))
 
 # y=0 reference line
 ax.axhline(y=0, color="#aaaaaa", linewidth=1.0, linestyle="--", zorder=0)
-ax.text(80, -0.8, "no difference", fontsize=8, color="#aaaaaa", va="top", ha="center")
+ax.text(80, -0.8, "no difference", fontsize=7.5, color="#aaaaaa", va="top", ha="center")
 
 # Individual runs
 for msg, tok, exp in treatment_runs:
@@ -272,7 +275,7 @@ for exp in ["exp1", "exp2", "exp3"]:
     ax.annotate(exp.replace("exp", "Exp "),
                 xy=(cx, cy), xytext=label_offset,
                 textcoords="offset points",
-                fontsize=9, fontweight="bold",
+                fontsize=8, fontweight="bold",
                 color=exp_colors[exp], ha="center", va=label_va)
 
 # Legend
@@ -281,12 +284,13 @@ handles = [
                 label=exp_display[e])
     for e in ["exp1", "exp2", "exp3"]
 ]
-ax.legend(handles=handles, fontsize=8, loc="upper right",
+ax.legend(handles=handles, fontsize=7, loc="upper right",
           framealpha=0.9, ncol=1,
-          title="Centroid = large marker", title_fontsize=7)
+          title="Centroid = large marker", title_fontsize=6.5)
 
-ax.set_xlabel("Treatment session length (messages)", fontsize=9)
-ax.set_ylabel("Token delta (%, vs. mean control)", fontsize=9)
+ax.set_xlabel("Treatment session length (messages)", fontsize=8)
+ax.set_ylabel("Token delta (%, vs. mean control)", fontsize=8)
+ax.tick_params(labelsize=7)
 ax.set_xlim(-5, 165)
 ax.set_title(
     "Prompt repetition token impact vs. session length",

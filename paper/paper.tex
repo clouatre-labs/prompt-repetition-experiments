@@ -5,24 +5,53 @@
 \definecolor{Goldenrod}{HTML}{E69F00}
 \definecolor{LimeGreen}{HTML}{009E73}
 \setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{1.5em}
 \usepackage{tikz}
 \usetikzlibrary{shapes,arrows,positioning,fit}
 \lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{gray!10},frame=single,breaklines=true}
 \captionsetup{justification=raggedright,singlelinecheck=false}
 \usepackage{longtable}
 % Versions and settings quoted in Part II; sources: MAIN-RUN-2026-11-27.md, protocol.md
-% table_effects.tex and table_means.tex (verbatim from analysis-output/) carry a leading empty
-% cell in their second header row: one more cell than the body has columns. This wrapper inputs
-% the fragment unmodified under a column spec with one extra trailing column and shifts each
-% \multicolumn span by one so the header labels sit over their columns.
-\newcommand{\inputexpfragment}[2]{%
+% table_exclusions.tex lists failure\_mode for every excluded run. The analysis records no failure
+% mode for any of them (all ten are contamination), so the column is omitted here. This wrapper
+% reads the fragment line by line, drops the third cell of the header and of every data row, and
+% fails the build if a data row ever carries a failure mode instead of "--". The file is unchanged.
+\newread\prexpstream
+\def\prexpend{\errmessage{prexp: internal marker executed}}
+\def\prexprow#1 & #2 & #3 & #4 & #5 \\\prexpend{%
+  \def\prexpthird{#3}\def\prexpdash{--}%
+  \ifx\prexpthird\prexpdash\else
+    \errmessage{table_exclusions: run #1 carries failure mode "#3"; keep the failure-mode column}\fi
+  \gdef\prexpout{#1 & #2 & #4 & #5 \\}}
+\def\prexphead Run & Reason & failure\_mode & Overlap element & Overlap defuse \\\prexpend{%
+  \gdef\prexpout{Run & Reason & Overlap element & Overlap defuse \\}}
+\def\prexpplain#1\prexpend{\gdef\prexpout{#1}}
+\def\prexpdispatch#1{\def\prexpkind{plain}%
+  \ifx#1\prexpend\else
+    \ifx#1h\def\prexpkind{row}\else\ifx#1R\def\prexpkind{head}\fi\fi
+  \fi
+  \csname prexp\prexpkind\endcsname#1}
+\def\prexploop{\ifeof\prexpstream\else
+  \read\prexpstream to \prexpline
+  \expandafter\prexpdispatch\prexpline\prexpend
+  \xdef\prexpall{\expandafter\unexpanded\expandafter{\prexpall}\expandafter\unexpanded\expandafter{\prexpout}}%
+  \expandafter\prexploop\fi}
+\newcommand{\inputexpexclusions}[1]{%
+  \global\let\prexpall\empty
+  \openin\prexpstream=#1
+  \endlinechar=-1
+  \prexploop
+  \endlinechar=13
+  \closein\prexpstream
   \begingroup
   \let\prexptabular\tabular
-  \let\prexpmulticolumn\multicolumn
-  \def\tabular##1{\prexptabular{#2}}%
-  \def\multicolumn##1##2##3{\prexpmulticolumn{\the\numexpr##1-1\relax}{##2}{##3}}%
-  \input{#1}%
+  \def\tabular##1{\prexptabular{llrr}}%
+  \prexpall
   \endgroup}
+% Typeset its argument at natural width, shrunk to \linewidth only when it would overflow.
+\newsavebox{\prexpbox}
+\newcommand{\fitbox}[1]{\sbox{\prexpbox}{#1}\ifdim\wd\prexpbox>\linewidth
+  \resizebox{\linewidth}{!}{\usebox{\prexpbox}}\else\usebox{\prexpbox}\fi}
 \newcommand{\goosever}{1.61.1}
 \newcommand{\preregurl}{https://doi.org/10.5281/zenodo.24611615}
 \newcommand{\preregdoi}{10.5281/zenodo.24611615}
@@ -134,6 +163,7 @@ Substantive null results from sound designs are distinct from methodological fai
 \section{Part I: Pilot Series (Experiments 1 to 4)}
 \label{sec:partI}
 
+This part reports the four pilots that preceded the confirmatory experiment, in the order in which each one exposed a design flaw.
 Experiments~1 to~4 are exploratory.
 Each used one delegate model and $n{=}5$ per condition.
 Scoring was binary rubric scoring by a single LLM judge, Claude Haiku~4.5, that was not independently validated. The second-judge check of Section~\ref{subsec:scoring-validation} is a score-reconstruction exercise only.
@@ -223,6 +253,7 @@ The check is therefore a score reconstruction, not an independent re-scoring, an
 The inferential test was Mann-Whitney U, two-tailed, at $\alpha{=}0.05$, with the rank-biserial $r$ of \citet{kerby2014} as effect size; both were pre-specified from Exp2 onward.
 The rank-biserial $r$ ranges from $-1$ to $1$ and is the difference between the proportion of run pairs that favor treatment and the proportion that favor control.
 For Exp1, Fisher's exact test was used post hoc when the valid-run count fell to $n{=}4$ control and $n{=}5$ treatment.
+Both limits, an unvalidated judge and power for large effects only, carry into the design of Part~II.
 
 \paragraph{Statistical power.}
 \label{par:power}
@@ -296,7 +327,8 @@ Appendix~\ref{app:partIdesign} records the amendments.
 On the restricted set of C2, C3, C4 and C7, the means are 0.500 in control and 0.600 in treatment on the 0--1 normalized scale; the full-rubric means are 0.286 and 0.343.
 Both analyses give $U{=}15.0$ and $p{=}0.607$, so the restricted and full-rubric comparisons agree.
 Criterion C7 reached 100\% and criterion C3 reached 80\% in both groups, so agents perform structured synthesis when the task is explicitly set.
-We summarize the failure with a rubric-runner alignment score, $A = k_r / k$, where $k$ is the total number of rubric criteria and $k_r$ is the number traceable to at least one explicit instruction in the runner prompt.
+We summarize the failure with a rubric-runner alignment score, $A = k_r / k$.
+Here $k$ is the total number of rubric criteria and $k_r$ is the number traceable to at least one explicit instruction in the runner prompt.
 $A$ is $4/7 = 0.57$ for Exp3 and 1.0 for Exp1 and Exp2.
 We recommend $A{=}1.0$ as a necessary, though not sufficient, pre-registration gate: any criterion with $A{<}1.0$ should be revised or removed before the rubric is sealed.
 \citet{midolo2026guidelines} find that explicitly specifying output post-conditions and I/O contracts produces the largest gains in test-pass rates, while structural repetition does not appear among their improvement patterns.
@@ -362,7 +394,7 @@ The serialization does not affect the statistical conclusion, but researchers sh
 Appendix~\ref{app:partIdesign} details the cap.
 
 %% Part II begin
-\section{Part II: Pre-registered Confirmatory Experiment (Experiment 5)}
+\section{Part II: Confirmatory Experiment (Experiment 5)}
 \label{sec:partII}
 
 \subsection{Design and pre-registration}
@@ -384,7 +416,7 @@ Every run used Goose \goosever{} with provider Anthropic, a temperature identica
 Prompt caching is on for both arms, so cost is reported cache-adjusted (Section~\ref{subsec:exp5cost}).
 Scorer and analysis code are sealed by tree hash in the label map at run time.
 
-The protocol (research question, outcome, exclusions, statistics, seed, cost table and pooling estimator) was deposited as the pre-registration version of the dataset record, \href{\preregurl}{DOI:\preregdoi}, on 2026-11-27 before the first main-run spawn.
+The protocol (research question, outcome, exclusions, statistics, seed, cost table and pooling estimator) was deposited as the pre-registration version of the dataset record, \href{\preregurl}{DOI:\allowbreak\preregdoi}, on 2026-11-27 before the first main-run spawn.
 The label map was sealed after the deposit and before any run finished.
 One deviation from the protocol's timing is recorded in Section~\ref{subsec:exp5deviations}.
 
@@ -431,25 +463,30 @@ Pooled over models by effect, the unweighted mean of the two $r$ values is posit
 
 \begin{table}[h]
 \centering\small
-\caption{\small \textbf{Pre-registered effect of prompt repetition per model (Experiment 5).} Fragment \texttt{tables/table\_effects.tex}, copied verbatim from the analysis output. Rank-biserial $r$ (treatment as $x$; positive favors treatment), two-sided Mann-Whitney $p$, seeded percentile bootstrap over 1000 resamples. Kept runs: 18 control and 18 treatment per \texttt{claude-haiku-4-5}; 18 control and 16 treatment per \texttt{claude-haiku-5-5}.}
+\captionsetup{skip=4pt}
+\setlength{\tabcolsep}{3pt}
+\caption{\small \textbf{Pre-registered effect of prompt repetition per model (Experiment 5).} Data rows are copied verbatim from \texttt{analysis-output/table\_effects.tex}; the header is regrouped over its two outcomes. Rank-biserial $r$ (treatment as $x$; positive favors treatment), two-sided Mann-Whitney $p$, seeded percentile bootstrap over 1000 resamples. Kept runs: 18 control and 18 treatment per \texttt{claude-haiku-4-5}; 18 control and 16 treatment per \texttt{claude-haiku-5-5}.}
 \label{tab:exp5effects}
-\inputexpfragment{tables/table_effects}{lrrrrrr}
+\fitbox{\input{tables/table_effects}}
 \end{table}
 
 \begin{table}[h]
 \centering\small
-\caption{\small \textbf{Primary and co-reported outcomes by arm, both models pooled (Experiment 5).} Fragment \texttt{tables/table\_means.tex}, copied verbatim from the analysis output. Pass is the proportion of C3, C4 and C5 values at or above 0.5 over all kept runs of the arm, with Wilson 95\% CI.}
+\captionsetup{skip=4pt}
+\setlength{\tabcolsep}{3pt}
+\caption{\small \textbf{Primary and co-reported outcomes by arm, both models pooled (Experiment 5).} Data rows are copied verbatim from \texttt{analysis-output/table\_means.tex}; the header is regrouped over its two outcomes. Pass is the proportion of C3, C4 and C5 values at or above 0.5 over all kept runs of the arm, with Wilson 95\% CI.}
 \label{tab:exp5means}
-\inputexpfragment{tables/table_means}{lrrrrrrrrr}
+\fitbox{\input{tables/table_means}}
 \end{table}
 
 Arm means are close on both scales: mean \texttt{primary\_total} 1.3818 in control against 1.3671 in treatment, medians 1.6099 and 1.2916, and pass proportion 0.5278 against 0.5098 with overlapping Wilson intervals.
 The per-model $n$ differ in the treatment arm because two treatment runs of \texttt{claude-haiku-5-5} were excluded (four of \texttt{claude-haiku-4-5}: two per arm).
-The difference between the two per-model effects, $0.1667 - (-0.0069)$, is exploratory and untested; both per-model intervals contain the other model's point estimate, so the data do not distinguish the models.
+The effect for \texttt{claude-haiku-4-5} exceeds that for \texttt{claude-haiku-5-5} by $0.1667 - (-0.0069) = 0.17$; this between-model contrast was not pre-registered and is not tested. Each model's interval contains the other model's point estimate, so the data do not distinguish the models.
 
 \subsection{Secondary outcomes and cost}
 \label{subsec:exp5cost}
 
+The secondary outcomes are descriptive, and none of them contradicts the primary result.
 Per-criterion means by model and arm are in Appendix~\ref{app:exp5criteria}; C6 and C7 are reported there as secondary outcomes.
 C5, the criterion that motivated the co-reported outcome, stays near its floor in every model-arm cell.
 The largest per-criterion gap between arms is on C3 for \texttt{claude-haiku-5-5}, and C3 is bimodal across runs rather than by model.
@@ -459,6 +496,7 @@ The treatment arm costs more than the control arm, consistent with Part~I: the s
 
 \begin{table}[h]
 \centering\small
+\captionsetup{skip=4pt}
 \caption{\small \textbf{Cache-adjusted cost and raw tokens by arm (Experiment 5).} Fragment \texttt{tables/table\_cost.tex}, copied verbatim from the analysis output. Sums over the 70 kept runs; input tokens exclude cache-read tokens.}
 \label{tab:exp5cost}
 \input{tables/table_cost}
@@ -466,7 +504,8 @@ The treatment arm costs more than the control arm, consistent with Part~I: the s
 
 \paragraph{Measurement limits.}
 \label{subsec:exp5limits}
-\texttt{thinking\_tokens} is reported as \texttt{not\_captured}: the framework's JSON output carries no thinking or reasoning token count, so thinking blocks and characters are recorded as a proxy and the non-reasoning claim rests on model choice.
+The field \texttt{thinking\_tokens} is reported as \texttt{not\_captured}: the framework's JSON output carries no thinking or reasoning token count.
+Thinking blocks and characters are recorded as a proxy, and the non-reasoning claim rests on model choice.
 The \texttt{claude-haiku-4-5} control sat at the floor of the primary scale in the pilot (Section~\ref{subsec:exp5design}), so its per-model effect may be bounded by the scale.
 Costs for \texttt{claude-haiku-5-5} runs above the 100k-token price tier are priced at the listed tier.
 
@@ -480,7 +519,6 @@ Seven of them issued a shell \texttt{curl} request for the tree-sitter-php gramm
 Two made no network call but wrote the delegate's own output file, whose PHP test snippet contains the text \texttt{fetch(}, a token of the delegate's own PHP code.
 One read the fence shim's own source with \texttt{cat}, which contains the deny pattern for issue 1861; the run requested nothing about that issue.
 The rule is mechanical and proved broader than intended.
-The all-runs reading (Table~\ref{tab:exp5s1}) is unchanged in direction.
 
 \autoref{tab:exp5s1} in the appendix repeats the per-model test with all 80 runs included.
 It is not pre-registered.
@@ -498,6 +536,9 @@ The assertion is a check-implementation mismatch; the sealed hashes were re-veri
 
 \section{Threats to Validity}
 \label{sec:threats}
+
+Each subsection lists the threats of one kind.
+The judge-related threats are confined to Part~I; the remaining ones narrow the scope of the Part~II null result without changing it.
 
 \subsection{Construct Validity}
 
@@ -535,6 +576,7 @@ No multiple-comparison correction was applied across the Part~I experiments, whi
 Ceiling effects in Experiments~1, 2 and~4 compress variance and further reduce statistical power.
 Experiment~1 was not fully pre-registered: the statistical test was not pre-specified, which mitigates but does not eliminate the risk of HARKing (hypothesizing after results are known).
 Only Experiment~5 is confirmatory, and its one timing deviation is reported in Section~\ref{subsec:exp5deviations}.
+Taken together, the threats that could mask an effect in Part~II are the bounded scale and the mechanical exclusions, and the all-runs reading bounds the latter.
 
 \section{Conclusion}
 \label{sec:conclusion}
@@ -554,9 +596,11 @@ These findings do not extend to the positional-retrieval and multiple-choice set
 
 \noindent\textbf{Use of large language models.} Three uses are declared. (1) \emph{LLMs as subjects:} all delegates in Experiments~1 to~5 were LLM agents (Claude Haiku~4.5, Mercury 2.5 Preview, Claude Haiku~5-5) working under the conditions described above; their outputs are the study's data. (2) \emph{LLM as judge, Part~I only:} the rubric scores of Experiments~1 to~4 were produced by a single Claude Haiku~4.5 judge, with the limited second-judge checks reported in Section~\ref{subsec:scoring-validation} and Section~\ref{subsec:exp4results}. Experiment~5 has no LLM judge. (3) \emph{LLM-based coding assistance:} LLM-based coding assistants were used in building the experiment harnesses, scorers and analysis scripts. The test suites shipped with the Experiment~5 harness, scorer and analysis code (18, 16 and 56 tests) are the verification of that code, and no paper text is LLM-generated.
 
-\noindent\textbf{Data availability.} The dataset is archived at
+\noindent\textbf{Data availability.} All data are in the Zenodo record
 \href{https://doi.org/10.5281/zenodo.19696593}{DOI:\allowbreak{}10.5281/zenodo.19696593}
-\citep{clouatre2026dataset}. The Experiment~5 pre-registration is version 1.1.0 of that record (\href{https://doi.org/10.5281/zenodo.24611615}{DOI:\allowbreak{}10.5281/zenodo.24611615}, published 2026-11-27 before the main run) \citep{clouatre2026prereg}; the main-run data (outputs, scores and analysis output) are published as version 1.2.0 (\href{https://doi.org/EXP5-DATA-DOI}{DOI:\allowbreak{}EXP5-DATA-DOI}). A preprint of this manuscript is archived at
+(concept DOI for all versions) \citep{clouatre2026dataset}.
+Version 1.1.0 (\href{https://doi.org/10.5281/zenodo.24611615}{DOI:\allowbreak{}10.5281/zenodo.24611615}, published 2026-11-27, before the main run) is the Experiment~5 pre-registration \citep{clouatre2026prereg}; version 1.2.0 adds the Experiment~5 main-run outputs, scores and analysis output.
+A preprint of this manuscript is archived at
 \href{https://doi.org/10.5281/zenodo.20039271}{DOI:\allowbreak{}10.5281/zenodo.20039271}.
 
 \bibliographystyle{abbrvnat}
@@ -762,7 +806,7 @@ Then $L^* \approx 950/600 + 1 \approx 2.6$ messages, well below the observed 70-
 Treatment agents still consumed more tokens because the turn-count assumption underlying $L^*$ does not hold under rubric-runner misalignment.
 The duplicated block is a negligible fraction of accumulated context by messages 140--200, the length reached in Experiments~1 and~2.
 
-\section{Part I Resource Usage and Per-Criterion Pass Rates}
+\section{Part I Resource Usage and Pass Rates}
 \label{app:part1resources}
 
 \autoref{tab:efficiency} reports resource usage, \autoref{fig:passrates} per-criterion pass rates and \autoref{fig:tokens} token usage by group and experiment.
@@ -793,7 +837,7 @@ Experiment & Condition & Median Total Tokens & Median Messages & Median Latency 
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.9\linewidth]{figures/pass-rates.png}
+\includegraphics[width=\linewidth]{figures/pass-rates.png}
 \caption{\small \textbf{Per-criterion pass rates.} Control vs.\ treatment across all three experiments.
 Wilson 95\% confidence intervals shown. Criteria scoring 0/N in both groups are marked with
 $\dagger$. (Colors use the Okabe-Ito colorblind-safe palette.)}
@@ -802,7 +846,7 @@ $\dagger$. (Colors use the Okabe-Ito colorblind-safe palette.)}
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.9\linewidth]{figures/token-efficiency.png}
+\includegraphics[width=\linewidth]{figures/token-efficiency.png}
 \caption{\small \textbf{Token usage by group.} Box plots show median and IQR per experiment. (Colors use the Okabe-Ito colorblind-safe palette.)}
 \label{fig:tokens}
 \end{figure}
@@ -818,17 +862,19 @@ The per-run record (\autoref{tab:exp5perrun}) marks each excluded run with the r
 
 \begin{table}[h]
 \centering\small
-\caption{\small \textbf{Excluded runs (Experiment 5).} Fragment \texttt{tables/table\_exclusions.tex}, copied verbatim from the analysis output. Overlap is the Jaccard similarity of each query draft's cited identifiers against the vendored PHP node-type vocabulary; it is descriptive and not an exclusion trigger.}
+\caption{\small \textbf{Excluded runs (Experiment 5).} Fragment \texttt{tables/table\_exclusions.tex}, copied verbatim from the analysis output except that its \texttt{failure\_mode} column is omitted: no excluded run carries a failure mode (every run exited normally). Overlap is the Jaccard similarity of each query draft's cited identifiers against the vendored PHP node-type vocabulary; it is descriptive and not an exclusion trigger.}
 \label{tab:exp5exclusions}
-\input{tables/table_exclusions}
+\inputexpexclusions{tables/table_exclusions.tex}
 \end{table}
 
+\clearpage
 \section{Per-Run Scores, Experiment 5}
 \label{app:exp5}
 
 \autoref{tab:exp5perrun} lists all 80 runs of Experiment~5 in spawn order with the scorer's per-criterion values and \texttt{primary\_total} (PT). It also lists the record-only \texttt{total}, wall clock, cost and the number of blocked \texttt{gh} calls. Source: the dated main-run record; the transcripts and output files are in the dataset. Excluded runs are marked with the pre-registered reason.
 
 \begin{footnotesize}
+\setlength{\tabcolsep}{4pt}
 \begin{longtable}{llrrrrrrrrrrl}
 \caption{\small \textbf{Experiment 5 per-run record.} PT is \texttt{primary\_total = C3 + C4 + C5}. BLK is the number of \texttt{gh} calls the fence blocked.}\label{tab:exp5perrun}\\
 \toprule
@@ -974,9 +1020,10 @@ h55-treatment & 0.0 & 0.6    & 0.0 & 0.8521 & 0.8 & 0.6    & 2.2521 & 0.08113460
 
 \begin{table}[h]
 \centering\small
-\captionsetup{labelformat=empty}
-\caption{\small \textbf{Table S1.} Not pre-registered. Per-model effect with all 80 runs included.}
+\setlength{\tabcolsep}{3pt}
+\caption{\small \textbf{Per-model effect with all 80 runs included (not pre-registered).}}
 \label{tab:exp5s1}
+\fitbox{%
 \begin{tabular}{llrrrrrr}
 \toprule
 Outcome & Model & n treatment & n control & r & p & Bootstrap 95\% CI & Pooled r \\
@@ -986,7 +1033,7 @@ primary\_total        & claude-haiku-5-5 & 20 & 20 & -0.0700 & 0.7147 & [-0.4025
 primary\_total minus C5 & claude-haiku-4-5 & 20 & 20 & 0.0500 & 0.7965 & [-0.3350, 0.4201] & 0.0150 \\
 primary\_total minus C5 & claude-haiku-5-5 & 20 & 20 & -0.0200 & 0.9245 & [-0.3752, 0.3577] & 0.0150 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \section{Rubric Criteria}
