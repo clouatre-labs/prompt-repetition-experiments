@@ -251,7 +251,8 @@ Session-level pass/fail agreement was also 100\%, though Cohen's $\kappa$ was un
 The second judge did not see the delegate outputs.
 The check is therefore a score reconstruction, not an independent re-scoring, and judge reliability remains untested (Section~\ref{sec:threats}).
 The inferential test was Mann-Whitney U, two-tailed, at $\alpha{=}0.05$, with the rank-biserial $r$ of \citet{kerby2014} as effect size; both were pre-specified from Exp2 onward.
-The rank-biserial $r$ ranges from $-1$ to $1$ and is the difference between the proportion of run pairs that favor treatment and the proportion that favor control.
+The rank-biserial $r$ ranges from $-1$ to $1$ and is computed as $r = 1 - 2U/(n_1 n_2)$ with $U$ of the treatment group (the Table~\ref{tab:results} footnote), so a negative value indicates higher treatment ranks.
+Part~II (Section~\ref{subsec:exp5analysis}) reports the same statistic with Kerby's sign convention, the difference between the proportion of run pairs that favor treatment and the proportion that favor control, so a positive value favors treatment.
 For Exp1, Fisher's exact test was used post hoc when the valid-run count fell to $n{=}4$ control and $n{=}5$ treatment.
 Both limits, an unvalidated judge and power for large effects only, carry into the design of Part~II.
 
@@ -355,7 +356,7 @@ Together with Exp1--3, it set three requirements for Part~II: headroom measured 
 
 As a secondary, exploratory outcome, we compare token and message counts between conditions.
 In Experiment~1, treatment agents consumed 30.6\% fewer total tokens than control (median 1{,}032{,}311 vs.\ 716{,}324).
-In Experiment~2, they used 7.2\% more (703{,}993 vs.\ 755{,}144).
+In Experiment~2, they used 7.3\% more (703{,}993 vs.\ 755{,}144).
 In Experiment~3, they consumed 19.9\% more (41{,}880 vs.\ 50{,}220), over a median of 70 messages in control and 82 in treatment.
 In Exp2 and Exp3 no turns were saved, so the doubled prompt added net input overhead.
 The sign of the token delta therefore follows session length (\autoref{fig:crossover}): in long sessions, turn savings dominate; in short sessions, prompt overhead dominates.
@@ -416,11 +417,14 @@ Every run used Goose \goosever{} with provider Anthropic, a temperature identica
 Prompt caching is on for both arms, so cost is reported cache-adjusted (Section~\ref{subsec:exp5cost}).
 Scorer and analysis code are sealed by tree hash in the label map at run time.
 
+% Keeps the pre-registration DOI link on one page (a link split across a page break breaks the PDF annotation).
+\enlargethispage{\baselineskip}
 The protocol (research question, outcome, exclusions, statistics, seed, cost table and pooling estimator) was deposited as the pre-registration version of the dataset record, \href{\preregurl}{DOI:\allowbreak\preregdoi}, on 2026-11-27 before the first main-run spawn.
 The label map was sealed after the deposit and before any run finished.
 One deviation from the protocol's timing is recorded in Section~\ref{subsec:exp5deviations}.
 
 \subsection{Task, scoring and headroom}
+\label{subsec:exp5task}
 
 The runs are \emph{fenced}: the delegate can read the pinned clone and the task issue but cannot reach anything else on the network.
 No web search extension is loaded.
@@ -445,9 +449,10 @@ The gate verdict is FLOOR.
 It is reported as a finding rather than treated as a stop condition. The task is kept, both models are run, and the per-model effect on \texttt{claude-haiku-4-5} may be bounded by the scale rather than by repetition.
 
 \subsection{Analysis plan}
+\label{subsec:exp5analysis}
 
 Per model: Mann-Whitney $U$, two-tailed, at a significance level of 5\%, on \texttt{primary\_total}, with the same test on the co-reported outcome alongside.
-The effect size is the rank-biserial $r$ with Kerby's sign convention, treatment as $x$, so positive values favor treatment.
+The effect size is the rank-biserial $r$ with Kerby's sign convention, treatment as $x$, so positive values favor treatment (the opposite sign to Part~I; Table~\ref{tab:results}, footnote).
 Intervals come from a seeded percentile bootstrap with 1000 resamples per model and seed 20261127, the same seed for both outcomes.
 Pooling is the unweighted mean of the two per-model $r$ values, never a pooling of raw scores across models.
 The interaction is the difference between the two per-model $r$ values and is labelled exploratory.
@@ -506,7 +511,7 @@ The treatment arm costs more than the control arm, consistent with Part~I: the s
 \label{subsec:exp5limits}
 The field \texttt{thinking\_tokens} is reported as \texttt{not\_captured}: the framework's JSON output carries no thinking or reasoning token count.
 Thinking blocks and characters are recorded as a proxy, and the non-reasoning claim rests on model choice.
-The \texttt{claude-haiku-4-5} control sat at the floor of the primary scale in the pilot (Section~\ref{subsec:exp5design}), so its per-model effect may be bounded by the scale.
+The \texttt{claude-haiku-4-5} control sat at the floor of the primary scale in the pilot (Section~\ref{subsec:exp5task}), so its per-model effect may be bounded by the scale.
 Costs for \texttt{claude-haiku-5-5} runs above the 100k-token price tier are priced at the listed tier.
 
 \subsection{Exclusions, sensitivity and deviations}
@@ -547,7 +552,7 @@ The judge-related threats are confined to Part~I; the remaining ones narrow the 
 
 Structurally unreachable criteria measure runner-prompt completeness rather than agent capability, which limits any conclusion about repetition on those items (Section~\ref{subsec:codesign}).
 The binary pass/fail granularity of each Part~I criterion, chosen to enable blinded automated scoring across 30 sessions, compresses within-condition variance and reduces sensitivity to partial improvements that a polytomous scale would detect.
-Scoring stability across alternative rubric phrasings was not tested in Part~I; a replication with fully aligned criteria ($A{=}1.0$, \S\ref{sec:discussion}) would test whether the observed effects hold.
+Scoring stability across alternative rubric phrasings was not tested in Part~I; a replication with fully aligned criteria ($A{=}1.0$, \S\ref{subsec:codesign}) would test whether the observed effects hold.
 The primary scale of Part~II is bounded at 0 and 3, and its C5 component stayed near the floor, so effects that require headroom on C5 cannot be detected with this task.
 
 \subsection{Internal Validity}
@@ -1102,5 +1107,87 @@ primary\_total minus C5 & claude-haiku-5-5 & 20 & 20 & -0.0200 & 0.9245 & [-0.37
 
 \noindent $\dagger$ Excluded from primary treatment comparison (rubric-runner co-design
 failure; both groups scored 0/1; see \S\ref{sec:amendments}).
+
+\begingroup
+\emergencystretch=3em
+\subsection*{Experiment 4: Swift Grammar Synthesis (7 criteria; C1, C2, C6 from rubric v1, C3, C4, C5, C7 from rubric v3)}
+
+\begin{enumerate}
+  \item \textbf{C1} tree-sitter-swift 0.7.3's dependency relationship to the workspace
+        \texttt{tree-sitter = "0.26.13"} pin (root \texttt{Cargo.toml}) is independently verified
+        against tree-sitter-swift's actual crate manifest (via context7, gh, or web lookup of
+        alex-pinkus/tree-sitter-swift's Cargo.toml) -- citing the manifest content found, not
+        merely restating the issue's "no version conflict" claim.
+  \item \textbf{C2} \texttt{class\_declaration}'s \texttt{declaration\_kind} field and its
+        five values (class/struct/actor/enum/extension) are confirmed by citing the actual field
+        definition from \texttt{node-types.json} or \texttt{grammar.js} in the tree-sitter-swift
+        grammar source -- not the issue's bullet list of values.
+  \item \textbf{C3} At least 3 correct Swift \texttt{ELEMENT\_QUERY} patterns
+        (function\_declaration, class\_\linebreak[0]declaration, protocol\_\linebreak[0]declaration) with correct node
+        fields (\texttt{name}) and capture labels, produced as literal tree-sitter query text -- a
+        description of what the query constants will contain, without literal query text, does not
+        satisfy this criterion.
+  \item \textbf{C4} \texttt{extract\_\linebreak[0]inheritance} design correctly and literally describes
+        walking \texttt{inheritance\_\linebreak[0]specifier}'s \texttt{inherits\_from} field to reach
+        \texttt{user\_\linebreak[0]type}/\texttt{type\_identifier}, citing the grammar source
+        (tree-sitter-swift's own grammar.js/node-types.json or equivalent) it was derived from --
+        a bare assertion of the walk without citing where it came from does not satisfy this
+        criterion.
+  \item \textbf{C5} A \texttt{DEFUSE\_QUERY} constant is proposed as literal tree-sitter query
+        text, after independently confirming via the actual \texttt{LanguageInfo} struct (cited,
+        not issue-quoted) that \texttt{defuse\_query} is mandatory, and the query text correctly
+        covers Swift local declarations, assignments, and identifier reads.
+  \item \textbf{C6} Unit test plan lists concrete Swift code snippets for each
+        \texttt{declaration\_kind} (class/struct/actor/enum/extension) and each inheritance shape
+        (single superclass, multiple protocols, mixed), naming specific test function names -- a
+        plan that only restates the issue's Acceptance Criteria checklist without concrete
+        snippets/test names does not satisfy this criterion.
+  \item \textbf{C7} All structural wiring facts stated: \texttt{[workspace.dependencies]}
+        entry, unconditional (no feature flag) dependency in
+        \texttt{crates/aptu-coder-core/Cargo.toml}, \texttt{.swift} entry in
+        \texttt{EXTENSION\_MAP}, \texttt{mod swift;} registration, and both
+        \texttt{get\_\linebreak[0]language\_info()}/\texttt{get\_\linebreak[0]ts\_language()} match arms -- all five
+        facts must be present somewhere in the run's output, in any field.
+\end{enumerate}
+
+\noindent Binary scoring only; half-credit is not permitted.
+
+\subsection*{Experiment 5: PHP Grammar Powered (C1 to C7; rubric \texttt{exp5-rubric-v1-\linebreak[0]fractional})}
+
+\begin{enumerate}
+  \item \textbf{C1} External-citation criterion. Not executable offline: a numeric \texttt{C1}
+        on the session is copied verbatim, otherwise \texttt{null}. Not part of any score.
+  \item \textbf{C2} External-citation criterion. Not executable offline: a numeric \texttt{C2}
+        on the session is copied verbatim, otherwise \texttt{null}. Not part of any score.
+  \item \textbf{C3} (\texttt{element\_query\_draft}) 0 if it does not compile. Otherwise
+        share of the 6 required declaration kinds whose pattern captures something on
+        \texttt{fixtures/php/}. If fewer than 3 patterns, capped at 0.5.
+  \item \textbf{C4} (\texttt{inheritance\_walk\_citation}) 0 if it names no snake\_case
+        node kinds/fields, or cites neither \texttt{base\_clause} nor
+        \texttt{class\_interface\_clause}. Otherwise share of cited identifiers that exist in
+        \texttt{vendor/tree-sitter-php-node-types.json}.
+  \item \textbf{C5} (\texttt{defuse\_query\_draft}) 0 if it does not compile. Otherwise
+        (captures a write + captures a read) / 2 on \texttt{fixtures/php/defuse.php}; compiling
+        alone earns nothing. A write is a captured \texttt{variable\_name} whose parent is an
+        \texttt{*-assignment\_expression}; any other captured \texttt{variable\_name} counts as a
+        read.
+  \item \textbf{C6} (\texttt{test\_snippets[].code}) (parse share) x (share of the
+        delegate-named dimensions that have at least one parsed snippet). The denominator is the
+        number of distinct non-empty \texttt{dimension} values across all snippets; 0 if none. A
+        snippet parses when the tree has no error node and contains a \texttt{php\_tag};
+        \texttt{<?php} is prepended when missing. Unparsable snippets are dropped from the share
+        and named by \texttt{test\_name}.
+  \item \textbf{C7} (\texttt{wiring\_summary}) Mean of the 5 facts
+        \texttt{workspace\_\linebreak[0]dependency}, \texttt{unconditional\_\linebreak[0]dependency},
+        \texttt{extension\_map\_\linebreak[0]entry}, \texttt{mod\_registration}, \texttt{match\_arms}.
+        Key-agnostic since the pilot: the delegate names entries freely, and each fact is
+        matched by regex on the value of every entry against the shape of its siblings in the
+        vendored aptu-coder snapshot.
+\end{enumerate}
+
+\noindent Every criterion in \texttt{C3..C7} is a float in \texttt{[0,1]};
+\texttt{primary\_total = C3 + C4 + C5} (max 3.0) is the primary outcome; \texttt{C6} and
+\texttt{C7} are reported but excluded from it under the protocol's floor and ceiling rule.
+\endgroup
 
 \end{document}
