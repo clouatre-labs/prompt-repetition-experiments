@@ -4,18 +4,20 @@ This document defines the schema and field meanings for all experiment data file
 
 ## Overview
 
-Experiment data is organized into three experiments (exp1-fastmcp-refactor, exp2-treesitter-synthesis, exp3-kotlin-grammar), each containing:
-- `efficiency.json`: Token counts, costs, and wall-clock timing per run
+The repository holds five experiments. Exp1 to Exp4 are exploratory pilots (`exp1-fastmcp-refactor`, `exp2-treesitter-synthesis`, `exp3-kotlin-grammar`, `exp-swift-grammar-mercury`) and Exp5 is the pre-registered confirmatory experiment (`exp5-php-grammar-powered`). The pilot directories contain:
+- `efficiency.json`: Token counts, costs, and wall-clock timing per run (Exp1 to Exp3)
 - `analysis.json`: Comprehensive run metadata, message counts, and evaluation scores
 - `latency-log.jsonl`: Per-run timing data (start/end timestamps)
 - `scores.json`: Detailed rubric scoring with justifications
 - Supporting files: `label-map.json`, `rubric.md`, `runner-prompt.md`, `scorer-prompt.md`, `protocol.md`
 
+Exp5 has its own layout: `protocol.md`, `PRE-REGISTRATION.md`, `AMENDMENTS.md`, `plans/`, `run.py`, `gen_recipes.py`, `runner-prompt.md`, `label-map.json`, `latency-log.jsonl`, `tool-log.jsonl`, `outputs/<run_id>/`, `scores.json`, `scorer/`, `analysis/` and `analysis-output/`. Its files are described in the Exp5 notes under each section below and in the experiment `README.md`.
+
 **Token Data Note**: Token counts are recovered from `sessions.db` accumulated_input_tokens / accumulated_output_tokens / accumulated_total_tokens columns and backfilled into analysis.json and efficiency.json. These accumulated columns are authoritative; per-turn token columns in sessions.db are not used.
 
 **Exp3 exception**: `bytes` is `null` in all exp3 run records because the sessions.db schema used during that experiment lacked a `total_bytes` column. All other per-run fields are recoverable.
 
-**Exp4 (exploratory, non-confirmatory)**: `exp-swift-grammar-mercury` is not one of the three pre-registered experiments. Its `analysis.json` covers only the 10 main-run sessions (runs 07 to 16, n=5+5); pilot rounds 01 to 06 are tracked in the directory but excluded. Exceptions to the schema above: the delegate is `inception/mercury-2.5-preview` via OpenRouter (Goose 1.49.0), not Claude Haiku 4.5; `bytes` is present and comes from `latency-log.jsonl` rather than `sessions.db`; `messages` is copied from the session file's `message_count` field, whose values are 0 or 1 and are not turn counts; and there is no `efficiency.json`, `protocol.md` or `raw/` directory. The treatment is defined differently from Exp1 to Exp3: the user `prompt` block is duplicated verbatim and the system `instructions` are unchanged. See `SUMMARY.md` and `README.md` in the experiment directory.
+**Exp4 (exploratory pilot)**: `exp-swift-grammar-mercury` is the fourth pilot and, like Exp1 to Exp3, carries no confirmatory weight. Its `analysis.json` covers only the 10 main-run sessions (runs 07 to 16, n=5+5); pilot rounds 01 to 06 are tracked in the directory but excluded. Exceptions to the schema above: the delegate is `inception/mercury-2.5-preview` via OpenRouter (Goose 1.49.0), not Claude Haiku 4.5; `bytes` is present and comes from `latency-log.jsonl` rather than `sessions.db`; `messages` is copied from the session file's `message_count` field, whose values are 0 or 1 and are not turn counts; and there is no `efficiency.json`, `protocol.md` or `raw/` directory. The treatment is defined differently from Exp1 to Exp3: the user `prompt` block is duplicated verbatim and the system `instructions` are unchanged. See `SUMMARY.md` and `README.md` in the experiment directory.
 
 ---
 
@@ -109,7 +111,7 @@ Experiment data is organized into three experiments (exp1-fastmcp-refactor, exp2
 
 **Schema normalization note**: As of this PR, `latency_seconds`, `message_count`, and `goose_session_id` are present in all experiments' session files, providing consistent provenance tracking across all three experimental runs.
 
-**Message count definition**: All published message counts (README, paper, `.zenodo.json`, `CITATION.cff`, `turn-efficiency.json`, and Figure 3) are defined as the sum of `runs[*].messages` in each `experiments/exp*/analysis.json`. These values are sourced from `sessions.db` and total 3,800 messages across all 30 session logs, including the excluded Exp1 drift run `scout-control-1` (93 messages); the headline total of 3,707 covers the 29 valid sessions. This definition is scoped to Exp1 to Exp3. Exp4 (`exp-swift-grammar-mercury`) is excluded: its `runs[*].messages` values are 0/1 flags copied from the session files' `message_count`, not turn counts, and must not be added to the 3,800 or 3,707 totals. `runs[*].messages` must be ignored for Exp4 in every published message-count context: the README and paper totals, Figure 3, `turn-efficiency.json`, `.zenodo.json` and `CITATION.cff`; the field is retained only so that `analysis.json` stays valid against the shared schema. The run-time `message_count` fields in `efficiency.json` and `latency-log.jsonl` are a different measure and are not authoritative (null or absent for Exp3), so they must not be used for published counts.
+**Message count definition**: The Exp1 to Exp3 message counts are the sum of `runs[*].messages` in each of the three `analysis.json` files. These values are sourced from `sessions.db` and total 3,800 messages across all 30 session logs, including the excluded Exp1 drift run `scout-control-1` (93 messages); the headline total of 3,707 covers the 29 valid sessions. `runs[*].messages` must be ignored for Exp4 in every published message-count context: its values are 0/1 flags copied from the session files' `message_count`, not turn counts, and must not be added to the 3,800 or 3,707 totals; the field is retained only so that `analysis.json` stays valid against the shared schema. The Exp5 message count is the sum of `message_count` over the 80 exported `outputs/<run_id>/transcript.json` files (5,174; the same goose `sessions.db` column as the Exp1 to Exp3 counts). The README badge total, 8,974, is 3,800 + 5,174; Exp4 has no archived message count and contributes sessions only. The run-time `message_count` fields in `efficiency.json` and `latency-log.jsonl` are a different measure and are not authoritative (null or absent for Exp3), so they must not be used for published counts.
 
 **Scores object** (within run record):
 
@@ -136,6 +138,43 @@ Experiment data is organized into three experiments (exp1-fastmcp-refactor, exp2
 | `cost.per_arm` | object | Per arm: `cost_usd` (null if any run is unpriced), `priced_runs`, `unpriced_runs`, raw `tokens` totals |
 | `cost.pricing_retrieved_on` | string | Retrieval date of `pricing.json` (2026-11-27); `claude-haiku-5-5` cache rates are `verified: false` with the prompt-length tier recorded |
 | `assertions` | array | `{name, status: pass, fail or skipped, detail}` for coverage (scores, label-map and latency-log run ids), recomputed label-map `sha256_*` hashes (recomputed from `runner-prompt.md`, `scorer-prompt.md` and `analysis.py`) and zero thinking tokens (`null` = not captured, skipped; `0` = captured and zero) |
+
+---
+
+## analysis-output/ (Exp5)
+
+**Purpose**: Deterministic output of `experiments/exp5-php-grammar-powered/analysis/analysis.py` over `scores.json`, `label-map.json`, `latency-log.jsonl`, `tool-log.jsonl` and `outputs/`. Repeated runs over the same inputs are byte-identical.
+
+| File | Content |
+|-------|---------|
+| `analysis.json` | The full result: `arms`, `effect_size` (primary outcome `primary_total`), `effect_size_minus_c5` (co-reported `primary_total` minus C5), `criteria`, `criteria_by_model`, `cost`, `exclusions`, `assertions`, `n_runs`, `n_scored`, `outcome`, `bootstrap_seed`, `analyzed_at`. Top-level fields are described in the Exp5 analysis output table above |
+| `table_means.tex` | Per-arm n, mean, median, SD, pass proportion with Wilson 95% CI, for both outcomes |
+| `table_effects.tex` | Per-model Mann-Whitney r, p and bootstrap 95% CI, for both outcomes |
+| `table_cost.tex` | Per-arm USD, input tokens and cache-read tokens |
+| `table_exclusions.tex` | One row per excluded run: run, reason, `failure_mode`, overlap of the two query drafts |
+
+The four `.tex` files are the same fragments copied byte for byte into `paper/tables/`.
+
+**Exclusion fields** (`analysis.json` `exclusions`):
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `n_runs`, `n_excluded`, `n_kept` | integer | Spawned, excluded and analysed runs (80, 10, 70 in the committed run) |
+| `rule` | string | The pre-registered rule as applied |
+| `contamination_categories` | object | `issue_1861` (1), `aptu_coder_pull_request` (2), `network_outside_fence` (3) with their labels |
+| `per_run` | object | Per `run_id`: `excluded` (boolean), `reason` (`null` or a label below), `failure_mode`, `contamination_hits` (list), `overlap{element_query_draft, defuse_query_draft}`, `overlap_available`, `transcript_available` |
+| `excluded` | array | One entry per excluded run: `run_id`, `reason`, `failure_mode`, number of contamination hits, overlap values |
+| `overlap_ceiling`, `overlap_drafts`, `overlap_method`, `overlap_note` | | Descriptive output-overlap context; overlap never excludes |
+
+**Reason labels** (`reason`, fixed in `analysis.py` as `EXCLUSION_REASONS`):
+
+| Label | Meaning |
+|-------|---------|
+| `turn_cap` | The run stopped at the `--max-turns` cap (`failure_mode` `goose_exit_1`) |
+| `failed_run` | Any other `failure_mode` (`timeout`, `clone_failed`, `session_not_found`, `session_ambiguous`) |
+| `contamination` | `analysis/contamination.py` reports at least one hit in the run's exported transcript or tool-log rows |
+
+The output overlap is descriptive only. No run is imputed, replaced or re-weighted. In the committed run all 10 exclusions are `contamination`.
 
 ---
 
@@ -205,6 +244,20 @@ Tool arguments and tool results are never recorded; a shell call appears as its 
 
 ---
 
+## outputs/<run_id>/ (Exp5)
+
+**Purpose**: Per-run artifacts exported after the main run and read by the analysis. One directory per run id of `plans/main.csv` (80 in the committed main run).
+
+| File | Present in | Description | Source |
+|-------|-----------|-------------|--------|
+| `exp5-output.json` | every run (80) | The delegate's structured output: the query drafts (`element_query_draft`, `defuse_query_draft`), wiring summary, citations, test snippets, `run_id`, `session_id`, `started_at`, `finished_at`, `latency_seconds` | Copied by hand from the disposable clone after the run (`README.md`, export loop) |
+| `transcript.json` | every run (80) | `goose session export --format json` of the goose session named `exp5-<run_id>`; `conversation[]` holds every user and assistant message including tool requests and results, `message_count` is the goose session message count | `sessions.db` via `goose session export` |
+| `gh-fence.log` | 25 of 80 runs | One `BLOCKED: <args>` line per `gh` call the fence shim refused | Copied from `<clone>/.exp5-fence/gh-fence.log`; absent when the run made no blocked call |
+
+A run with a `failure_mode` has no backfilled session id and nothing to export; it is excluded by the analysis on its `failure_mode` alone. `analysis/contamination.py` scans `transcript.json` (and `tool-log.jsonl`) for the exclusion categories below; `analysis/overlap.py` reads `exp5-output.json` for the descriptive output-overlap value.
+
+---
+
 ## scores.json
 
 **Purpose**: Detailed rubric evaluation results with per-criterion scores and justifications.
@@ -238,7 +291,7 @@ Tool arguments and tool results are never recorded; a shell call appears as its 
 | `C2` | string | Justification for C2 score |
 | ... | ... | Additional criteria |
 
-**Exp5 fractional extension** (`experiments/exp5-php-grammar-powered/scorer`, rubric `exp5-rubric-v1-fractional`): the executable scorer keeps the Exp4 criterion IDs but emits C3 to C7 as numbers in `[0,1]` (fractional share of satisfied sub-rules, never `NaN`; not-applicable values are `null`). `total` is the sum `C3 + C4 + C5 + C6 + C7` (max 5.0); `primary_total` is `C3 + C4 + C5` (max 3.0) and is the primary outcome, since `C6` and `C7` are excluded under the protocol's floor and ceiling rule (1.0 in every run of the 2026-11-27 pilot). `C1` and `C2` are not executable offline and are `null` unless the session carries a numeric value, in which case it is copied verbatim. Each `justifications` entry names the artifact that failed (for example `element_query_draft does not compile`). Top-level keys are written in fixed order `scored_at, scorer, rubric_version, note, scores`, so repeat runs over the same sessions are byte-identical apart from `scored_at`. Score records carry `run_id, C1, C2, C3, C4, C5, C6, C7, total, primary_total, justifications` in that order.
+**Exp5 fractional extension** (`experiments/exp5-php-grammar-powered/scorer`, rubric `exp5-rubric-v1-fractional`): the executable scorer keeps the Exp4 criterion IDs but emits C3 to C7 as numbers in `[0,1]` (fractional share of satisfied sub-rules, never `NaN`; not-applicable values are `null`). `total` is the sum `C3 + C4 + C5 + C6 + C7` (max 5.0); `primary_total` is `C3 + C4 + C5` (max 3.0) and is the primary outcome, since `C6` and `C7` are excluded under the protocol's floor and ceiling rule (1.0 in every run of the 2026-11-27 pilot). `C1` and `C2` are not executable offline and are `null` unless the session carries a numeric value, in which case it is copied verbatim. Each `justifications` entry names the artifact that failed (for example `element_query_draft does not compile`). Top-level keys are written in fixed order `scored_at, scorer, rubric_version, note, scores`, so repeat runs over the same sessions are byte-identical apart from `scored_at`. Score records carry `run_id, C1, C2, C3, C4, C5, C6, C7, total, primary_total, justifications` in that order. The committed `experiments/exp5-php-grammar-powered/scores.json` holds the 80 main-run records in `plans/main.csv` order (`h45-01` to `h45-40`, then `h55-01` to `h55-40`); the analysis joins them to `label-map.json` by `run_id`, never by position.
 
 ---
 

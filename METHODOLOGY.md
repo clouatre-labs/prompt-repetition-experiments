@@ -1,6 +1,6 @@
 # Methodology
 
-Experimental design and scoring protocol for the prompt repetition agent evaluation.
+Experimental design and scoring protocol for the prompt repetition agent evaluation: the pilot series (Exp1 to Exp4) in full, and a pointer to the Exp5 protocol. The entry point is the [README](README.md).
 
 ## Research Question
 
@@ -196,6 +196,126 @@ Control mean: 2.0/4. Treatment mean: 2.4/4. Mann-Whitney U = 15, p = 0.6072 (not
 
 Session ID: `20260418_59`. Recorded in `analysis.json`.
 
+## Part I Result Tables (Exp1 to Exp3)
+
+Per-run scores for Exp1 to Exp3 are in `paper/paper.tex` (Appendix table of all 30 runs) and in each experiment's `scores.json`; the criterion pass rates are in each `analysis.json` (`criterion_pass_rates`). The summary tables formerly in the README are kept here.
+
+*Table 5: Summary results by experiment and group. Exp3 pass rates shown over all 7 criteria; treatment comparison restricted to C2, C3, C4, C7 after post-hoc exclusion of C1, C5, C6 (rubric-runner misalignment).*
+
+| Experiment | Group | n (valid) | Pass rate (overall) | Tokens (mean) | Messages (mean) |
+|------------|-------|-----------|---------------------|---------------|-----------------|
+| Exp1: FastMCP refactor | Control | 4 | 97% | 1,032,363 | 209 |
+| Exp1: FastMCP refactor | Treatment | 5 | 93% | 716,275 | 138 |
+| Exp2: Tree-sitter synthesis | Control | 5 | 100% | 703,993 | 152 |
+| Exp2: Tree-sitter synthesis | Treatment | 5 | 100% | 755,029 | 139 |
+| Exp3: Kotlin grammar synthesis | Control | 5 | 29% | n/a | 12 |
+| Exp3: Kotlin grammar synthesis | Treatment | 5 | 34% | n/a | 13 |
+
+### Experiment 3: Criterion Pass Rates (Combined, n=10)
+
+*Table 6: Experiment 3 combined criterion pass rates (n=10, all 7 criteria). C1, C5, C6 structurally excluded from treatment comparison (rubric-runner misalignment); included here for completeness.*
+
+| Criterion | Description | Pass rate | 95% CI (Wilson) | n |
+|-----------|-------------|-----------|-----------------|---|
+| C1 | ABI compatibility evidence | 0% | [0%, 27.8%] | 10 |
+| C2 | companion objects / delegation_specifiers | 10% | [1.79%, 40.42%] | 10 |
+| C3 | ELEMENT_QUERY patterns | 80% | [49.02%, 94.33%] | 10 |
+| C4 | extract_inheritance handler | 30% | [10.78%, 60.32%] | 10 |
+| C5 | .kts-specific test coverage | 0% | [0%, 27.8%] | 10 |
+| C6 | DEFUSE_QUERY justification | 0% | [0%, 27.8%] | 10 |
+| C7 | Structural wiring | 100% | [72.25%, 100%] | 10 |
+
+### Token Efficiency
+
+Treatment agents used 30.6% fewer tokens in Experiment 1, but 7.2% more in Experiment 2 and 21.3% more in Experiment 3. The direction reverses with session length: longer sessions dissipate the fixed prompt overhead while shorter or saturated sessions pay pure prompt overhead. The effect is confounded with ceiling effects and too small (n=5 per group per experiment) for statistical conclusions. Single-judge scoring and pilot-scale sample size (n=5 per group) limit generalizability; see Known Limitations of the Pilot Series below.
+
+*Table 8: Token efficiency by experiment slice. Exp1 control-1 (drift failure, 93 messages, no output, scored 0) excluded from all rows.*
+
+| Slice | N (control v treatment) | Total token diff |
+|---|---|---|
+| Exp1 only (excl. control-1 drift) | 4 v 5 | -30.6% (treatment fewer) |
+| Exp2 only | 5 v 5 | +7.2% (treatment more) |
+| Exp3 only | 5 v 5 | +21.3% (treatment more) |
+| Pooled (excl. control-1 drift) | 14 v 15 | direction varies by experiment |
+
+---
+
+*Table 7: Cross-experiment summary of task, rubric, valid runs, and result.*
+
+| | Experiment 1 | Experiment 2 | Experiment 3 |
+|---|---|---|---|
+| **Task** | FastMCP session ID refactor analysis | Tree-sitter AST scanner evaluation | Kotlin grammar synthesis |
+| **Repo** | clouatre-labs/math-mcp-learning-server#222 | clouatre-labs/aptu#737 | clouatre-labs/code-analyze-mcp#649 |
+| **Type** | Source analysis (read-only) | Code synthesis (write) | Code synthesis (write) |
+| **Groups** | 5 control, 5 treatment | 5 control, 5 treatment (blinded IDs) | 5 control, 5 treatment (blinded IDs) |
+| **Rubric** | 6 binary criteria | 7 binary criteria | 7 binary criteria |
+| **Result** | 5/6 criteria at 100% both groups | 7/7 criteria at 100% both groups | 3/7 criteria structurally excluded (rubric-runner misalignment on C1, C5, C6); 4-criterion analysis non-significant (U=15, p=0.61) |
+| **Valid runs** | 9 of 10 (1 drift failure) | 10 of 10 | 10 of 10 |
+
+### Infrastructure Confound (Exp2)
+
+The 5-delegate concurrency cap is undocumented. It is enforced as a hard rejection in source (`GOOSE_MAX_BACKGROUND_TASKS` defaults to 5), with no queuing or retry. Excess delegates are dropped, not deferred. With 10 delegates, this silently split our groups into two sequential batches:
+
+*Code Snippet 5: Experiment 2 batch execution timeline. Batch 2 delegates had stale context (4 minutes older); confound visible in `experiments/*/raw/orchestrator.jsonl`.*
+
+```text
+Experiment 2 timeline:
+  22:15:00  Batch 1 spawned: run-01 through run-05  (5 delegates)
+  22:15:01  Cap hit. Queued: run-06 through run-10
+  22:19:00  Batch 1 completes
+  22:19:01  Batch 2 spawned: run-06 through run-10  (5 delegates)
+  22:23:00  Batch 2 completes
+```
+
+---
+
+## Experiment 4: Swift Grammar Support (exploratory pilot)
+
+Target: [clouatre-labs/aptu-coder#648](https://github.com/clouatre-labs/aptu-coder/issues/648), pinned at `c3d3669c`. Directory: `experiments/exp-swift-grammar-mercury/` (`SUMMARY.md` holds the pilot history and main-run notes; there is no `protocol.md`). What follows is the full Exp4 record.
+
+Experiment 4 (`experiments/exp-swift-grammar-mercury/`) is **exploratory and non-confirmatory**. It is not in Table 7 and, in the paper, it appears only in Part I (the pilot series): one design paragraph, one results paragraph and its per-run table in the appendix. Its results are reported descriptively only and are not part of the Exp1 to Exp3 counts (30 sessions, 3,707 / 3,800 messages).
+
+**Do not read the Exp4 scores as evidence in either direction.** The second judge agreed with Judge 1 on only 20% of session-level pass/fail decisions (kappa 0.00) and rejected Judge 1's C5 passes in 8 of 10 sessions, so Judge 1's Exp4 scores, C5 in particular, are not reliable measurements. The pass rates in the table below and the 4.2 vs 4.0 means must not be interpreted as showing an effect, an absence of effect, or equivalence. See the limitations below.
+
+- **Delegate:** `inception/mercury-2.5-preview` via OpenRouter, temperature 0.5, Goose 1.49.0. This differs from Exp1 to Exp3 (Claude Haiku 4.5, Goose 1.25.0 / 1.31.1) and from Exp5 (Claude Haiku 4.5 and Claude Haiku 5-5 via the anthropic provider, Goose 1.61.1).
+- **Target:** `clouatre-labs/aptu-coder#648` (Swift grammar support via tree-sitter-swift), pinned at `c3d3669c`.
+- **Treatment definition:** the entire user `prompt` block of the recipe is duplicated verbatim and the system `instructions` are unchanged. This differs from Exp1 to Exp3, which repeat the Scout instructions. `recipes/recipe-07.yaml` (control) and `recipe-08.yaml` (treatment) differ only in that duplication and the run-specific substitutions. Because the repeated element differs, Exp4's treatment is a different manipulation from that of Exp1 to Exp3 and from that of Exp5 (which repeats the task prompt body a second time in the recipe instructions), and its results are not comparable to theirs.
+- **Rubric:** `rubric.md` for C1, C2, C6 and `rubric-v3.md` for C3, C4, C5, C7. It was authored over three pilot revision rounds and was not inter-rater checked before the main run.
+- **Pilot rounds:** runs 01 to 06 are three n=1+1 rounds (runner prompt v1, v2, v3; rubric v1, v2, v3) that scored 0/7, 3/7 and 5/7. They are tracked in the directory but excluded from `analysis.json`. Two main-run slots (13 and 15) needed retries after the delegate repeated one tool call until the attempt was interrupted or ran out of context; only the first successful attempt per slot is scored.
+- **Main run:** n=5+5 (runs 07 to 16). Judge 1 (blind Claude Haiku 4.5) gave control a mean of 4.2/7 and treatment 4.0/7 (Mann-Whitney U=15.0, exact two-sided p=1.0, rank-biserial r=-0.20). At this n the result carries no evidential weight about prompt repetition.
+
+*Table 4: Experiment 4 criterion pass rates by group (Judge 1, n=5 each; descriptive only).*
+
+| Criterion | Control pass rate | Treatment pass rate | Combined (n=10) |
+|---|---|---|---|
+| C1 (tree-sitter-swift manifest cited) | 0% | 0% | 0% |
+| C2 (declaration_kind field cited from grammar source) | 0% | 0% | 0% |
+| C3 (ELEMENT_QUERY patterns) | 100% | 100% | 100% |
+| C4 (extract_inheritance walk with grammar citation) | 20% | 0% | 10% |
+| C5 (DEFUSE_QUERY literal text) | 100% | 100% | 100% |
+| C6 (concrete Swift test snippets) | 100% | 100% | 100% |
+| C7 (structural wiring) | 100% | 100% | 100% |
+
+Six of seven criteria are at floor or ceiling in both groups; C4 is the only criterion with any variance and it is a single run.
+
+**Second-judge check.** All 10 main-run sessions were rescored by Claude Sonnet 4.6 (temperature 0.0) from the rubric criteria and the session output only, with no access to Judge 1 scores, totals or group (`irr/exp4-scores.json`). The judges agreed on 60 of 70 criterion decisions (85.7%). Every disagreement is a Judge 2 fail where Judge 1 passed: C5 in 8 of 10 sessions, C3 in 1 and C4 in 1. For every criterion at least one judge's vector is constant across the 10 sessions, so no per-criterion kappa is defined and the pooled kappa is null; the criteria are listed under `constant_pair_criteria` in the output file. With a pass threshold of 50% of criteria, Judge 1 passes 10/10 sessions and Judge 2 passes 2/10 (session-level agreement 20%, kappa 0.00). This check does not support treating Judge 1's C5 scores as reliable for this rubric.
+
+**Limitations.**
+
+- **Second-judge agreement is poor.** With 20% session-level agreement and kappa 0.00, Judge 1's Exp4 scores are not reliable measurements; C5 (100% under Judge 1, 20% under Judge 2) is the largest source of disagreement. The Exp4 pass rates and the 4.2 vs 4.0 means therefore carry no evidential weight in either direction. Before the scores could be used, both judges would need to agree on a revised rubric and the 10 sessions would need to be re-scored under it. Neither has been done.
+- **Treatment divergence.** Exp4 repeats the user `prompt` block, whereas Exp1 to Exp3 repeat the Scout `instructions`. Any difference between Exp4 and Exp1 to Exp3 is confounded with the manipulation itself, the delegate model, the Goose version and the target repository, so the experiments cannot be compared.
+- **Pilot gate.** The pre-registered pilot gate covered only a ceiling effect (both runs at 6/7 or higher means the rubric is hardened). Round 1 scored 0/7 in both groups, a floor for which the gate defines no stopping rule. Per `SUMMARY.md`, the pilot did not stop there: a rubric and runner-prompt revision followed (rounds 2 and 3, with a rubric-v2 diagnostic re-score in between), and the full run went ahead after the round-3 result was approved by the reviewer named in `SUMMARY.md`. The decision to continue past the undefined 0/7 outcome is therefore not covered by a pre-registered rule.
+
+`experiments/exp-swift-grammar-mercury/analysis.json` follows the shared schema with two exceptions: `messages` is copied from the session files' `message_count`, which is 0 or 1 and is not a turn count, so it is excluded from the published message totals; and the per-run tokens, wall clock and `bytes` come from `latency-log.jsonl` for the first successful attempt of each slot. See `DATA_DICTIONARY.md` and `SUMMARY.md` in the experiment directory.
+
+---
+
+## Experiment 5: PHP Grammar Scout (pre-registered confirmatory experiment)
+
+Exp5 is documented in its own package and is not restated here. The fixed design (13 sections: research question, task, arms, models, n, interleaving, outcome, exclusions, analysis, deposit) is `experiments/exp5-php-grammar-powered/protocol.md`; the deposit record (file list with sha256 values and the DOI) is `PRE-REGISTRATION.md`; the one amendment made before deposit is `AMENDMENTS.md`; the executable rubric and scorer are in `scorer/`; the statistics are in `analysis/`; the dated main-run record is `MAIN-RUN-2026-11-27.md`. The result and the reproduction commands are in the [README](README.md#experiment-5-pre-registered-confirmatory-experiment) and in the experiment `README.md`. The rank-biserial r reported for Exp5 uses the same Kerby convention as the pilots: positive means the treatment scored higher.
+
+---
+
 ## Statistical Analysis
 
 ### Inferential Test and Effect Size
@@ -212,7 +332,9 @@ Reference: Kerby, D. S. (2014). The simple difference formula: An approach to te
 
 Note: Existing analysis references r = 0.5 as a detection threshold for the rubric-runner cross-check (Exp3 post-hoc exclusion rationale) and for the definition of "detection" in the Known Limitations. The new section complements this reference without contradiction: rank-biserial r is now the standard effect-size metric for all comparative statements, and r = 0.5 (medium effect) remains a meaningful threshold for interpreting what size of treatment difference the rubric-runner design should be able to detect.
 
-## Known Limitations
+## Known Limitations of the Pilot Series (Exp1 to Exp3)
+
+Items 1 to 8 below were written for Exp1 to Exp3 and are kept as recorded. The Exp4 limitations (second-judge disagreement, treatment divergence, pilot gate) are in the Experiment 4 section; the Exp5 threats to validity are in the paper (Part II) and `protocol.md`.
 
 1. **Ceiling effects.** Both rubrics were too easy. 100% accuracy in both groups leaves no room for treatment effects.
 2. **Small sample size.** n=5 per group is underpowered for detecting small effects.
@@ -227,8 +349,13 @@ Note: Existing analysis references r = 0.5 as a detection threshold for the rubr
 
 | Component | Version |
 |---|---|
-| Goose | 1.25.0 |
-| Claude Haiku 4.5 | `claude-haiku-4-5@20251001` |
-| Claude Sonnet 4.6 | `claude-sonnet-4-6@default` |
-| Provider | GCP Vertex AI |
-| Recipe | goose-coder v4.1.0 |
+| Goose (Exp1, Exp2) | 1.25.0 |
+| Goose (Exp3) | 1.31.1 |
+| Goose (Exp4) | 1.49.0 |
+| Goose (Exp5 harness) | 1.61.1 |
+| Orchestrator model (Exp1 to Exp3) | Claude Sonnet 4.6 (`claude-sonnet-4-6@default`) |
+| Delegate model (Exp1 to Exp3) | Claude Haiku 4.5 (`claude-haiku-4-5@20251001`) |
+| Delegate model (Exp4) | `inception/mercury-2.5-preview` via OpenRouter |
+| Delegate models (Exp5) | `claude-haiku-4-5` and `claude-haiku-5-5` via the anthropic provider |
+| Provider (Exp1 to Exp3) | GCP Vertex AI |
+| Recipe (Exp1 to Exp3) | goose-coder v4.1.0 |
