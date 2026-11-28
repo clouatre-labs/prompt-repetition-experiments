@@ -583,7 +583,7 @@ Part~II, with $n{=}20$ per arm and model, narrows the per-model intervals to abo
 No multiple-comparison correction was applied across the Part~I experiments, which inflates the family-wise error rate; Part~II runs two pre-registered tests, one per model.
 Ceiling effects in Experiments~1, 2 and~4 compress variance and further reduce statistical power.
 Experiment~1 was not fully pre-registered: the statistical test was not pre-specified, which mitigates but does not eliminate the risk of HARKing (hypothesizing after results are known).
-Only Experiment~5 is confirmatory, and its one timing deviation is reported in Section~\ref{subsec:exp5deviations}.
+Only Experiment~5 is confirmatory, and its three deviations (one of timing, two of analysis bookkeeping) are reported in Section~\ref{subsec:exp5deviations}.
 Taken together, the threats that could mask an effect in Part~II are the bounded scale and the mechanical exclusions, and the all-runs reading bounds the latter.
 
 \section{Conclusion}
@@ -884,7 +884,7 @@ The per-run record (\autoref{tab:exp5perrun}) marks each excluded run with the r
 \begin{footnotesize}
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{llrrrrrrrrrrl}
-\caption{\small \textbf{Experiment 5 per-run record.} PT is \texttt{primary\_total = C3 + C4 + C5}. BLK is the number of \texttt{gh} calls the fence blocked.}\label{tab:exp5perrun}\\
+\caption{\small \textbf{Experiment 5 per-run record.} PT is \texttt{primary\_total = C3 + C4 + C5}. BLK is the number of \texttt{gh} calls the fence blocked. USD is the harness's own \texttt{cost\_us} per session, not the pre-registered price table behind \autoref{tab:exp5cost}; the two agree for \texttt{claude-haiku-4-5} and differ for \texttt{claude-haiku-5-5}, whose listed tier is the one at or below 100k tokens (Section~\ref{subsec:exp5deviations}).}\label{tab:exp5perrun}\\
 \toprule
 Run & Arm & C3 & C4 & C5 & C6 & C7 & PT & Total & s & USD & BLK & Excluded \\
 \midrule
