@@ -31,7 +31,9 @@ uv run run.py --plan plans/pilot.csv --scratch /tmp/exp5-scratch --concurrency 2
 
 ## Exp5
 
-The pre-registration package is `protocol.md` (fixed design, 13 sections, every pilot-dependent value filled from the fenced re-pilot, #105), `PRE-REGISTRATION.md` (file list with sha256, DOI), `AMENDMENTS.md` (one pre-deposit amendment, #131: mechanical contamination exclusion, output overlap descriptive), `plans/main.csv` (80 runs) and `.zenodo.json`.
+The pre-registration package is `protocol.md` (fixed design, 13 sections, every pilot-dependent value filled from the fenced re-pilot, #105), `PRE-REGISTRATION.md` (file list with sha256, DOI), `AMENDMENTS.md` (one pre-deposit amendment, #131: mechanical contamination exclusion, output overlap descriptive) and `plans/main.csv` (80 runs).
+
+The pre-registration is not a separate Zenodo record: it is version 1.1.0 (`10.5281/zenodo.24611615`) of the dataset record `10.5281/zenodo.19696593`, deposited as the source archive of GitHub release `v1.1.0`. The standalone `.zenodo.json` that described a separate Exp5 record is no longer used and has been removed; `protocol.md` and `PRE-REGISTRATION.md` name it only as part of the deposited 1.1.0 archive.
 
 Pilot (4 runs, fenced instrument, the run that `protocol.md` cites):
 

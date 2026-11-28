@@ -9,20 +9,32 @@ authors:
 repository-code: https://github.com/clouatre-labs/prompt-repetition-experiments
 url: https://clouatre.ca/posts/prompt-repetition-agent-evaluation/
 license: Apache-2.0
-date-released: "2026-06-19"
+date-released: "2026-11-27"
+# Latest release: v1.1.0 (2026-11-27), the Exp5 pre-registration. The Exp5 main-run data
+# (outputs/, scores.json, analysis-output/) will be the next version of the same record;
+# its DOI is not assigned yet and is therefore not listed.
 identifiers:
   - type: doi
     value: 10.5281/zenodo.19696593
-    description: Zenodo dataset DOI (all versions)
+    description: Zenodo dataset DOI (concept, all versions)
+  - type: doi
+    value: 10.5281/zenodo.24611615
+    description: Zenodo dataset version 1.1.0 (Exp5 pre-registration, deposited 2026-11-27 before the main run)
   - type: doi
     value: 10.5281/zenodo.20039271
     description: Zenodo preprint DOI (associated paper)
-version: "1.0.9"
+version: "1.1.0"
 abstract: >
-  30 agent sessions (3,707 messages) across three pre-registered controlled experiments
-  testing whether prompt repetition improves LLM-agent task completion on structured
-  software-engineering tasks. Null results across all three experiments; identifies
-  ceiling effects and rubric-runner co-design failure as distinct evaluation failure modes.
+  120 main-run agent sessions (8,974 archived messages) across five controlled experiments
+  testing whether a verbatim second copy of the instructions (prompt repetition) improves
+  LLM-agent task success on structured software-engineering tasks. Exp1 to Exp4 are
+  exploratory pilots (one model, five runs per condition, binary rubric, single LLM judge)
+  that document performance saturation and rubric-runner co-design failure as distinct
+  evaluation failure modes. Exp5 is a pre-registered confirmatory experiment with two
+  Claude Haiku generations, 20 runs per arm and model, and an executable 0-to-3 score;
+  after ten pre-registered exclusions the per-model rank-biserial effect of repetition is
+  0.17 and -0.01, both bootstrap 95% intervals including zero. Includes protocols,
+  prompts, session transcripts, scoring records, executable scorers and analysis code.
 keywords:
   - prompt-repetition
   - llm-agents
@@ -39,11 +51,13 @@ preferred-citation:
     - family-names: "Clouatre"
       given-names: "Hugues"
       orcid: "https://orcid.org/0009-0002-4291-1999"
+    - family-names: "Diogo Barry"
+      given-names: "Amadou"
   title: "Ceiling Effects and Convergence: Null Results for Instruction Repetition in LLM-Agent Pipelines"
   type: generic
   doi: 10.5281/zenodo.20039271
   url: "https://doi.org/10.5281/zenodo.20039271"
   institution:
-    name: "HEC Montréal"
+    name: "Université de Bordeaux; INRS"
   year: 2026
   notes: "Preprint. Manuscript under review."

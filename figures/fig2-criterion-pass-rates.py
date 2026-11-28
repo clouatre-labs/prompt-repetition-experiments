@@ -1,70 +1,69 @@
+"""Figure 2: criterion pass rates of the four exploratory pilots (Exp1 to Exp4).
+
+Runs from the repository root:
+    uv run --with 'matplotlib>=3.7' --with 'numpy>=1.24' python figures/fig2-criterion-pass-rates.py
+
+Every bar is the `criterion_pass_rates[<criterion>].pass_rate` field of the
+experiment's committed `analysis.json` (main runs only: Exp1 n = 9 valid runs,
+Exp2 to Exp4 n = 10). Nothing is typed in by hand.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
 import matplotlib
-matplotlib.use('Agg')
+
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.lines import Line2D
 
-# Exp1 data
-criteria_exp1 = ["C1", "C2", "C3", "C4", "C5", "C6"]
-rates_exp1 = [1.0, 1.0, 1.0, 1.0, 0.67, 1.0]
-colors_exp1 = ["#2ca02c", "#2ca02c", "#2ca02c", "#2ca02c", "#1f77b4", "#2ca02c"]
+ROOT = Path(__file__).resolve().parent.parent
+EXP = ROOT / "experiments"
+OUT = Path(__file__).resolve().parent / "fig2-criterion-pass-rates.png"
 
-# Exp2 data -- complete ceiling, all 7 criteria at 100%
-criteria_exp2 = ["C1", "C2", "C3", "C4", "C5", "C6", "C7"]
-rates_exp2 = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
-colors_exp2 = ["#2ca02c"] * 7
+# (label, directory, panel title, criteria excluded post hoc as rubric-runner misaligned)
+PANELS = [
+    ("Exp1", "exp1-fastmcp-refactor", "Exp1: FastMCP refactor (Claude Haiku 4.5)", ()),
+    ("Exp2", "exp2-treesitter-synthesis", "Exp2: Tree-sitter scanner (Claude Haiku 4.5)", ()),
+    ("Exp3", "exp3-kotlin-grammar", "Exp3: Kotlin grammar (Claude Haiku 4.5)", ("C1", "C5", "C6")),
+    ("Exp4", "exp-swift-grammar-mercury", "Exp4: Swift grammar (Mercury 2.5 Preview)", ()),
+]
+MID, FLOOR, EXCLUDED = "#009E73", "#D55E00", "#BBBBBB"
 
-# Exp3 data
-criteria_exp3 = ["C1\u2020", "C2", "C3", "C4", "C5\u2020", "C6\u2020", "C7"]
-rates_exp3 = [0.0, 0.10, 0.80, 0.30, 0.0, 0.0, 1.0]
-colors_exp3 = ["#aaaaaa", "#9467bd", "#2ca02c", "#9467bd", "#aaaaaa", "#aaaaaa", "#2ca02c"]
 
-fig, (ax1, ax2, ax3) = plt.subplots(3, 1, figsize=(10, 13))
+def rates(folder: str) -> tuple[list[str], list[float], list[int]]:
+    with open(EXP / folder / "analysis.json") as fh:
+        cpr = json.load(fh)["criterion_pass_rates"]
+    crit = sorted(cpr, key=lambda c: int(c[1:]))
+    return crit, [float(cpr[c]["pass_rate"]) for c in crit], [int(cpr[c]["total"]) for c in crit]
 
-# Panel 1: Exp1
-bars1 = ax1.bar(range(6), rates_exp1, color=colors_exp1, width=0.6, zorder=3)
-ax1.set_ylabel('Pass rate', fontsize=11)
-ax1.set_title('Exp1: FastMCP refactor (n=9 valid runs)', fontsize=11)
-ax1.set_ylim(0, 1.15)
-ax1.yaxis.grid(True, linestyle='--', alpha=0.4, zorder=0)
-ax1.set_axisbelow(True)
-ax1.set_xticks(range(6))
-ax1.set_xticklabels(criteria_exp1, fontsize=10)
-for i, bar in enumerate(bars1):
-    r = rates_exp1[i]
-    ax1.text(bar.get_x() + bar.get_width() / 2, r + 0.02,
-             f"{r:.0%}", ha='center', va='bottom', fontsize=10, fontweight='bold')
 
-# Panel 2: Exp2
-bars2 = ax2.bar(range(7), rates_exp2, color=colors_exp2, width=0.6, zorder=3)
-ax2.set_ylabel('Pass rate', fontsize=11)
-ax2.set_title('Exp2: Tree-sitter AST scanner (n=10) -- complete ceiling', fontsize=11)
-ax2.set_ylim(0, 1.15)
-ax2.yaxis.grid(True, linestyle='--', alpha=0.4, zorder=0)
-ax2.set_axisbelow(True)
-ax2.set_xticks(range(7))
-ax2.set_xticklabels(criteria_exp2, fontsize=10)
-for i, bar in enumerate(bars2):
-    r = rates_exp2[i]
-    ax2.text(bar.get_x() + bar.get_width() / 2, r + 0.02,
-             f"{r:.0%}", ha='center', va='bottom', fontsize=10, fontweight='bold')
+def main() -> None:
+    fig, axes = plt.subplots(2, 2, figsize=(10, 6.2))
+    for ax, (label, folder, title, excluded) in zip(axes.flat, PANELS):
+        crit, rate, total = rates(folder)
+        colors = [EXCLUDED if c in excluded else (MID if r >= 0.99 else FLOOR if r <= 0.01 else "#E69F00") for c, r in zip(crit, rate)]
+        bars = ax.bar(range(len(crit)), rate, color=colors, width=0.65, zorder=3)
+        ax.set_title(f"{title}, n = {total[0]}", fontsize=9.5, loc="left")
+        ax.set_ylim(0, 1.18)
+        ax.set_xticks(range(len(crit)))
+        ax.set_xticklabels([f"{c}\u2020" if c in excluded else c for c in crit], fontsize=9)
+        ax.set_yticks([0, 0.5, 1.0])
+        ax.set_yticklabels(["0%", "50%", "100%"], fontsize=8.5)
+        ax.yaxis.grid(True, linestyle="--", alpha=0.4, zorder=0)
+        ax.set_axisbelow(True)
+        for bar, r in zip(bars, rate):
+            ax.text(bar.get_x() + bar.get_width() / 2, min(r, 1.0) + 0.02, f"{r:.0%}", ha="center", va="bottom", fontsize=8)
+    fig.suptitle("Criterion pass rates in the four exploratory pilots (single LLM judge, binary criteria)",
+                 fontsize=11, fontweight="bold")
+    fig.text(0.5, 0.012, "\u2020 Exp3 C1, C5, C6: excluded post hoc as rubric-runner misaligned (0/10 in both groups). "
+             "Exp4 scores are descriptive only: a second judge disagreed with Judge 1.",
+             ha="center", va="bottom", fontsize=8, style="italic", color="#555555")
+    fig.tight_layout(rect=(0, 0.035, 1, 0.96))
+    fig.savefig(OUT, dpi=150)
+    print(f"Saved {OUT.relative_to(ROOT)}")
 
-# Panel 3: Exp3
-bars3 = ax3.bar(range(7), rates_exp3, color=colors_exp3, width=0.6, zorder=3)
-ax3.set_ylabel('Pass rate', fontsize=11)
-ax3.set_title('Exp3: Kotlin grammar synthesis (n=10)', fontsize=11)
-ax3.set_ylim(0, 1.15)
-ax3.yaxis.grid(True, linestyle='--', alpha=0.4, zorder=0)
-ax3.set_axisbelow(True)
-ax3.set_xticks(range(7))
-ax3.set_xticklabels(criteria_exp3, fontsize=10)
-for i, bar in enumerate(bars3):
-    r = rates_exp3[i]
-    ax3.text(bar.get_x() + bar.get_width() / 2, r + 0.02,
-             f"{r:.0%}", ha='center', va='bottom', fontsize=10, fontweight='bold')
-ax3.text(0.01, -0.12, '\u2020 Structurally excluded (rubric-runner misalignment; 0/10 both groups)',
-         transform=ax3.transAxes, fontsize=9, style='italic')
 
-fig.suptitle('Criterion pass rates by experiment', fontsize=13, fontweight='bold')
-plt.tight_layout(rect=[0, 0, 1, 0.97])
-plt.savefig('figures/fig2-criterion-pass-rates.png', dpi=300, bbox_inches='tight')
-print('Saved figures/fig2-criterion-pass-rates.png')
+if __name__ == "__main__":
+    main()
