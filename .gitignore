@@ -4,3 +4,16 @@
 
 # Python bytecode
 __pycache__/
+
+# Generated run inputs (README: "Generated and not tracked")
+experiments/*/recipes/recipe-*.yaml
+experiments/*/label-map.json
+experiments/*/latency-log.jsonl
+experiments/*/tool-log.jsonl
+experiments/*/uv.lock
+
+# LaTeX build artifacts (tectonic/bibtex)
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
