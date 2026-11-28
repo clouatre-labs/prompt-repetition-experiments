@@ -51,32 +51,52 @@ def test_label_map_loader_normalises_flat_and_grouped(tmp_path):
 def test_cost_matches_hand_computation():
     pricing = json.loads((ANALYSIS / "pricing.json").read_text())["models"]
     rows = [json.loads(line) for line in (FIXTURES / "latency-log.jsonl").read_text().splitlines()]
-    # run-c1 (haiku-4-5): 1M input * 1.00 + 200k output * 5.00 + 1M cache read * 0.10 + 400k cache write * 1.25
-    #                     = 1.0 + 1.0 + 0.1 + 0.5 = 2.6
-    # run-c4 (haiku-5-5): 1M input * 0.10 + 100k output * 0.50 = 0.1 + 0.05 = 0.15
+    # run-c4 (haiku-5-5, no cached tokens): uncached input = input_tokens, 1M * 0.10 + 100k output * 0.50 = 0.15
     costs = {r["run_id"]: mod.run_cost(r, pricing) for r in rows}
 
-    assert costs["run-c1"]["cost_usd"] == pytest.approx(2.6)
     assert costs["run-c4"]["cost_usd"] == pytest.approx(0.15)
-    assert costs["run-c1"]["cost_usd"] + costs["run-c4"]["cost_usd"] == pytest.approx(2.75)
+    assert costs["run-c4"]["tokens"]["uncached_input_tokens"] == 1_000_000
+    # synthetic haiku-4-5 row: 400k uncached * 1.00 + 1M cache read * 0.10 + 200k cache write * 1.25 + 100k output * 5.00
+    #                           = 0.4 + 0.1 + 0.25 + 0.5 = 1.25
+    row = {"model": "claude-haiku-4-5", "input_tokens": 1_600_000, "output_tokens": 100_000,
+           "cache_read_tokens": 1_000_000, "cache_write_tokens": 200_000}
+    assert mod.run_cost(row, pricing)["cost_usd"] == pytest.approx(1.25)
 
-    # claude-haiku-5-5 cache rates are verified (owner, 2026-11-27): a cache read is priced, not null
-    cached = dict(next(r for r in rows if r["run_id"] == "run-c4"), cache_read_tokens=10)
+    # claude-haiku-5-5 cache rates are verified (owner, 2026-11-27): ten more cached input tokens cost 10 * 0.01 / 1e6
+    base = {**rows[3], "cache_read_tokens": 0}
+    cached = {**base, "input_tokens": base["input_tokens"] + 10, "cache_read_tokens": 10}
     assert mod.run_cost(cached, pricing)["cost_usd"] == pytest.approx(0.15 + 10 * 0.01 / 1_000_000)
     unverified = {**pricing, "claude-haiku-5-5": {**pricing["claude-haiku-5-5"], "cache_read": None}}
     assert mod.run_cost(cached, unverified)["cost_usd"] is None  # a null rate stays a null cost with a note
     assert mod.run_cost({**cached, "model": "mystery"}, pricing)["cost_usd"] is None
 
 
-def test_cost_does_not_subtract_cache_tokens_from_input():
-    # input_tokens excludes cached tokens (Anthropic usage), so a run whose
-    # cache_read equals its input still pays the full input charge: no
-    # subtraction, no double counting.
+def test_run_cost_reproduces_the_harness_cost_usd_for_a_real_run():
+    # h45-01: total_tokens 1001659 = input 993353 + output 8306, so input_tokens includes the 943601 cache
+    # reads and 49573 cache writes; 179 uncached * 1.00 + 943601 * 0.10 + 49573 * 1.25 + 8306 * 5.00 = 0.19803535
+    log = REPO / "experiments" / "exp5-php-grammar-powered" / "latency-log.jsonl"
+    if not log.exists():
+        pytest.skip("main-run latency log not available")
+    row = next(json.loads(line) for line in log.read_text().splitlines() if json.loads(line)["run_id"] == "h45-01")
+    assert (row["total_tokens"], row["input_tokens"], row["output_tokens"]) == (1001659, 993353, 8306)
+    pricing = json.loads((ANALYSIS / "pricing.json").read_text())["models"]
+
+    cost = mod.run_cost(row, pricing)
+
+    assert cost["tokens"]["uncached_input_tokens"] == 179
+    assert cost["cost_usd"] == pytest.approx(0.198035, abs=1e-6)
+
+
+def test_run_cost_is_null_with_a_note_when_input_is_below_cached_tokens():
+    # under the harness semantics a negative uncached input is not an expected usage shape: null, never a guess
     pricing = json.loads((ANALYSIS / "pricing.json").read_text())["models"]["claude-haiku-4-5"]
     row = {"model": "claude-haiku-4-5", "input_tokens": 1_000_000, "output_tokens": 0,
-           "cache_read_tokens": 1_000_000, "cache_write_tokens": 0}
+           "cache_read_tokens": 1_000_000, "cache_write_tokens": 1}
 
-    assert mod.run_cost(row, {"claude-haiku-4-5": pricing})["cost_usd"] == pytest.approx(1.1)  # 1.0 + 0.1, not 0.1
+    cost = mod.run_cost(row, {"claude-haiku-4-5": pricing})
+
+    assert cost["cost_usd"] is None and cost["note"] == "input_tokens below cached tokens: usage shape not expected"
+    assert cost["tokens"]["uncached_input_tokens"] is None
 
 
 def test_cost_is_null_and_finite_json_on_invalid_inputs():
@@ -244,6 +264,8 @@ def test_latex_headers_name_both_outcomes(experiment, tmp_path):
     assert len(data_rows) == 2 and all(l.count(" & ") == 8 for l in data_rows)  # 9 columns per arm row
     data_rows = [l for l in effects.splitlines() if l.startswith("claude")]
     assert len(data_rows) == 2 and all(l.count(" & ") == 5 for l in data_rows)  # 6 columns per model row
+    cost = (out / "table_cost.tex").read_text()
+    assert "\\begin{tabular}{lrrrrr}" in cost and "Arm & USD & Uncached input & Cache-read & Cache-write & Output" in cost
 
 
 # ---------------------------------------------------------------- exclusions (issues #129, #131)

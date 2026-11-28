@@ -1,7 +1,7 @@
 {
   "retrieved_on": "2026-11-27",
   "unit": "USD per MTok",
-  "note": "Rates are per million tokens. A null rate means not verified; the analysis emits a null cost with a note rather than guessing. input_tokens are billed as uncached input; cache reads and cache writes are billed separately at their own rates.",
+  "note": "Rates are per million tokens. A null rate means not verified; the analysis emits a null cost with a note rather than guessing. The latency log's input_tokens is total prompt input including cache reads and writes; uncached input = input_tokens - cache_read_tokens - cache_write_tokens, billed at the input rate, and cached tokens are billed at their own rates.",
   "models": {
     "claude-haiku-4-5": {
       "input": 1.0,

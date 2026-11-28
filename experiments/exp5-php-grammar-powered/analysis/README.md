@@ -62,6 +62,8 @@ outputs are still written so the failure can be inspected.
 - `latency-log.jsonl`: one row per run with `run_id`, `start_ts`, `end_ts`,
   `input_tokens`, `output_tokens`, `cache_read_tokens`,
   `cache_write_tokens`, `thinking_tokens` (null = not captured), `model`.
+  The harness's `input_tokens` is the total prompt input and includes the
+  cache reads and writes (`total_tokens = input_tokens + output_tokens`).
 - `pricing.json`: per-model USD per MTok with source URL, retrieval date and
   a `verified` flag.
 - `outputs/<run_id>/exp5-output.json`: the delegate output of each run, read
@@ -120,7 +122,11 @@ with the reason in `analysis.json` (`exclusions.excluded[]`) and in
   r with a seeded bootstrap CI (seed 20261127, 1000 resamples), the pooled
   per-model effect (unweighted mean of r) and an exploratory model x treatment
   interaction note; `assertions[]`; cache-adjusted USD cost per run and per
-  arm, and the raw token totals. Written with sorted keys and fixed rounding;
+  arm, and the raw token totals. Cost: uncached input
+  (`input_tokens - cache_read_tokens - cache_write_tokens`) at the input rate,
+  cache reads and writes at their own rates, output at the output rate; a run
+  whose `input_tokens` is below its cached tokens has a null cost with a note.
+  Written with sorted keys and fixed rounding;
   `analyzed_at` is the latest `end_ts` in the latency log, so repeated runs
   are byte-identical.
 - `exclusions`: the rule, the contamination categories, the overlap method
@@ -130,9 +136,11 @@ with the reason in `analysis.json` (`exclusions.excluded[]`) and in
   `failure_mode`, hit count, overlap), `kept[]`, `n_excluded`, `n_kept`;
   `n_scored` counts every scored run and `n_runs` the kept ones.
 - `table_means.tex`, `table_effects.tex`, `table_cost.tex`,
-  `table_exclusions.tex`: LaTeX table fragments with special characters escaped. The means and effects tables
-  carry `primary_total = C3 + C4 + C5` and `primary_total` minus C5 side by
-  side, named in their headers.
+  `table_exclusions.tex`: LaTeX table fragments with special characters escaped.
+  `table_cost.tex` has one row per arm: USD, uncached input, cache-read,
+  cache-write and output tokens. The means and effects tables carry
+  `primary_total = C3 + C4 + C5` and `primary_total` minus C5 side by side,
+  named in their headers.
 
 ## Conventions
 

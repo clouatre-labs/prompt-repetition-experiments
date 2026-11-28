@@ -298,7 +298,7 @@
       "status": "pass"
     },
     {
-      "detail": "sha256_analysis: expected ['14a822e9fd7e300a22950ebd3af66313d1a7e4a2aa5209d58a69e53d19b56f02'], computed 66a4beed8837808b7e5bf608842dbb6da7da7f7751aadf06870261a0977bc445 for analysis.py",
+      "detail": "sha256_analysis: expected ['14a822e9fd7e300a22950ebd3af66313d1a7e4a2aa5209d58a69e53d19b56f02'], computed 94c84c13bb9995e55a4f8d4be03bccc64ee2f50228c163b898e2c4423d6d67cd for analysis.py",
       "name": "label_map_hashes",
       "status": "fail"
     },
@@ -330,34 +330,36 @@
   ],
   "bootstrap_seed": 20261127,
   "cost": {
-    "note": "cache-adjusted: input, output, cache read and cache write billed at their own rates; null when a rate is unverified or the model is unknown",
+    "note": "cache-adjusted: the latency log's input_tokens includes cache reads and writes, so uncached input = input_tokens - cache_read_tokens - cache_write_tokens is billed at the input rate and cached tokens at their own rates; null when a rate is unverified, the model is unknown or input_tokens is below the cached tokens",
     "per_arm": {
       "control": {
-        "cost_usd": 26.004417,
+        "cost_usd": 4.49312,
         "priced_runs": 36,
         "tokens": {
           "cache_read_tokens": 45956450,
           "cache_write_tokens": 2542201,
           "input_tokens": 48502943,
-          "output_tokens": 926008
+          "output_tokens": 926008,
+          "uncached_input_tokens": 4292
         },
         "unpriced_runs": 0
       },
       "treatment": {
-        "cost_usd": 27.991932,
+        "cost_usd": 4.570189,
         "priced_runs": 34,
         "tokens": {
           "cache_read_tokens": 51017387,
           "cache_write_tokens": 2395316,
           "input_tokens": 53417088,
-          "output_tokens": 791240
+          "output_tokens": 791240,
+          "uncached_input_tokens": 4385
         },
         "unpriced_runs": 0
       }
     },
     "per_run": {
       "h45-01": {
-        "cost_usd": 1.191209,
+        "cost_usd": 0.198035,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -365,11 +367,12 @@
           "cache_read_tokens": 943601,
           "cache_write_tokens": 49573,
           "input_tokens": 993353,
-          "output_tokens": 8306
+          "output_tokens": 8306,
+          "uncached_input_tokens": 179
         }
       },
       "h45-02": {
-        "cost_usd": 1.874461,
+        "cost_usd": 0.282398,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -377,11 +380,12 @@
           "cache_read_tokens": 1530459,
           "cache_write_tokens": 61604,
           "input_tokens": 1592275,
-          "output_tokens": 10427
+          "output_tokens": 10427,
+          "uncached_input_tokens": 212
         }
       },
       "h45-03": {
-        "cost_usd": 1.493567,
+        "cost_usd": 0.23152,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -389,11 +393,12 @@
           "cache_read_tokens": 1212399,
           "cache_write_tokens": 49648,
           "input_tokens": 1262237,
-          "output_tokens": 9606
+          "output_tokens": 9606,
+          "uncached_input_tokens": 190
         }
       },
       "h45-04": {
-        "cost_usd": 1.099827,
+        "cost_usd": 0.178292,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -401,11 +406,12 @@
           "cache_read_tokens": 889965,
           "cache_write_tokens": 31570,
           "input_tokens": 921718,
-          "output_tokens": 9930
+          "output_tokens": 9930,
+          "uncached_input_tokens": 183
         }
       },
       "h45-05": {
-        "cost_usd": 1.319229,
+        "cost_usd": 0.210933,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -413,11 +419,12 @@
           "cache_read_tokens": 1070896,
           "cache_write_tokens": 37400,
           "input_tokens": 1108489,
-          "output_tokens": 11380
+          "output_tokens": 11380,
+          "uncached_input_tokens": 193
         }
       },
       "h45-06": {
-        "cost_usd": 1.131444,
+        "cost_usd": 0.181589,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -425,11 +432,12 @@
           "cache_read_tokens": 914128,
           "cache_write_tokens": 35727,
           "input_tokens": 950042,
-          "output_tokens": 9066
+          "output_tokens": 9066,
+          "uncached_input_tokens": 187
         }
       },
       "h45-07": {
-        "cost_usd": 1.102412,
+        "cost_usd": 0.182601,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -437,11 +445,12 @@
           "cache_read_tokens": 879645,
           "cache_write_tokens": 40166,
           "input_tokens": 919980,
-          "output_tokens": 8852
+          "output_tokens": 8852,
+          "uncached_input_tokens": 169
         }
       },
       "h45-08": {
-        "cost_usd": 1.398024,
+        "cost_usd": 0.216817,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -449,11 +458,12 @@
           "cache_read_tokens": 1136209,
           "cache_write_tokens": 44998,
           "input_tokens": 1181391,
-          "output_tokens": 9353
+          "output_tokens": 9353,
+          "uncached_input_tokens": 184
         }
       },
       "h45-09": {
-        "cost_usd": 1.22754,
+        "cost_usd": 0.200489,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -461,11 +471,12 @@
           "cache_read_tokens": 985768,
           "cache_write_tokens": 41283,
           "input_tokens": 1027234,
-          "output_tokens": 10025
+          "output_tokens": 10025,
+          "uncached_input_tokens": 183
         }
       },
       "h45-10": {
-        "cost_usd": 1.489935,
+        "cost_usd": 0.23072,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -473,11 +484,12 @@
           "cache_read_tokens": 1207209,
           "cache_write_tokens": 52006,
           "input_tokens": 1259387,
-          "output_tokens": 8964
+          "output_tokens": 8964,
+          "uncached_input_tokens": 172
         }
       },
       "h45-11": {
-        "cost_usd": 0.914966,
+        "cost_usd": 0.160713,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -485,11 +497,12 @@
           "cache_read_tokens": 719329,
           "cache_write_tokens": 34924,
           "input_tokens": 754408,
-          "output_tokens": 8994
+          "output_tokens": 8994,
+          "uncached_input_tokens": 155
         }
       },
       "h45-12": {
-        "cost_usd": 1.354623,
+        "cost_usd": 0.211504,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -497,11 +510,12 @@
           "cache_read_tokens": 1098274,
           "cache_write_tokens": 44845,
           "input_tokens": 1143304,
-          "output_tokens": 9087
+          "output_tokens": 9087,
+          "uncached_input_tokens": 185
         }
       },
       "h45-13": {
-        "cost_usd": 1.420819,
+        "cost_usd": 0.22157,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -509,11 +523,12 @@
           "cache_read_tokens": 1151480,
           "cache_write_tokens": 47769,
           "input_tokens": 1199430,
-          "output_tokens": 9306
+          "output_tokens": 9306,
+          "uncached_input_tokens": 181
         }
       },
       "h45-14": {
-        "cost_usd": 1.725575,
+        "cost_usd": 0.265564,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -521,11 +536,12 @@
           "cache_read_tokens": 1413239,
           "cache_write_tokens": 46772,
           "input_tokens": 1460216,
-          "output_tokens": 13114
+          "output_tokens": 13114,
+          "uncached_input_tokens": 205
         }
       },
       "h45-15": {
-        "cost_usd": 1.215754,
+        "cost_usd": 0.217947,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -533,11 +549,12 @@
           "cache_read_tokens": 947989,
           "cache_write_tokens": 49818,
           "input_tokens": 997983,
-          "output_tokens": 12140
+          "output_tokens": 12140,
+          "uncached_input_tokens": 176
         }
       },
       "h45-16": {
-        "cost_usd": 1.141425,
+        "cost_usd": 0.190581,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -545,11 +562,12 @@
           "cache_read_tokens": 910705,
           "cache_write_tokens": 40139,
           "input_tokens": 951026,
-          "output_tokens": 9831
+          "output_tokens": 9831,
+          "uncached_input_tokens": 182
         }
       },
       "h45-17": {
-        "cost_usd": 1.427155,
+        "cost_usd": 0.227099,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -557,11 +575,12 @@
           "cache_read_tokens": 1150550,
           "cache_write_tokens": 49506,
           "input_tokens": 1200252,
-          "output_tokens": 9993
+          "output_tokens": 9993,
+          "uncached_input_tokens": 196
         }
       },
       "h45-18": {
-        "cost_usd": 1.1645,
+        "cost_usd": 0.183783,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -569,11 +588,12 @@
           "cache_read_tokens": 942303,
           "cache_write_tokens": 38414,
           "input_tokens": 980892,
-          "output_tokens": 8272
+          "output_tokens": 8272,
+          "uncached_input_tokens": 175
         }
       },
       "h45-19": {
-        "cost_usd": 1.274411,
+        "cost_usd": 0.206567,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -581,11 +601,12 @@
           "cache_read_tokens": 1025320,
           "cache_write_tokens": 42524,
           "input_tokens": 1068029,
-          "output_tokens": 10139
+          "output_tokens": 10139,
+          "uncached_input_tokens": 185
         }
       },
       "h45-20": {
-        "cost_usd": 1.277235,
+        "cost_usd": 0.213006,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -593,11 +614,12 @@
           "cache_read_tokens": 1010636,
           "cache_write_tokens": 53593,
           "input_tokens": 1064390,
-          "output_tokens": 8958
+          "output_tokens": 8958,
+          "uncached_input_tokens": 161
         }
       },
       "h45-21": {
-        "cost_usd": 1.071312,
+        "cost_usd": 0.173638,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -605,11 +627,12 @@
           "cache_read_tokens": 863084,
           "cache_write_tokens": 34590,
           "input_tokens": 897856,
-          "output_tokens": 8782
+          "output_tokens": 8782,
+          "uncached_input_tokens": 182
         }
       },
       "h45-22": {
-        "cost_usd": 1.538004,
+        "cost_usd": 0.22217,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -617,11 +640,12 @@
           "cache_read_tokens": 1276746,
           "cache_write_tokens": 39088,
           "input_tokens": 1316029,
-          "output_tokens": 9088
+          "output_tokens": 9088,
+          "uncached_input_tokens": 195
         }
       },
       "h45-23": {
-        "cost_usd": 1.465866,
+        "cost_usd": 0.230873,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -629,11 +653,12 @@
           "cache_read_tokens": 1190585,
           "cache_write_tokens": 44408,
           "input_tokens": 1235183,
-          "output_tokens": 11223
+          "output_tokens": 11223,
+          "uncached_input_tokens": 190
         }
       },
       "h45-24": {
-        "cost_usd": 1.469003,
+        "cost_usd": 0.229415,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -641,11 +666,12 @@
           "cache_read_tokens": 1190967,
           "cache_write_tokens": 48621,
           "input_tokens": 1239765,
-          "output_tokens": 9873
+          "output_tokens": 9873,
+          "uncached_input_tokens": 177
         }
       },
       "h45-25": {
-        "cost_usd": 1.290986,
+        "cost_usd": 0.201773,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -653,11 +679,12 @@
           "cache_read_tokens": 1050575,
           "cache_write_tokens": 38638,
           "input_tokens": 1089401,
-          "output_tokens": 9646
+          "output_tokens": 9646,
+          "uncached_input_tokens": 188
         }
       },
       "h45-26": {
-        "cost_usd": 0.909528,
+        "cost_usd": 0.152432,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -665,11 +692,12 @@
           "cache_read_tokens": 726376,
           "cache_write_tokens": 30720,
           "input_tokens": 757265,
-          "output_tokens": 8245
+          "output_tokens": 8245,
+          "uncached_input_tokens": 169
         }
       },
       "h45-27": {
-        "cost_usd": 1.095359,
+        "cost_usd": 0.182665,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -677,11 +705,12 @@
           "cache_read_tokens": 875168,
           "cache_write_tokens": 37526,
           "input_tokens": 912875,
-          "output_tokens": 9612
+          "output_tokens": 9612,
+          "uncached_input_tokens": 181
         }
       },
       "h45-28": {
-        "cost_usd": 1.315768,
+        "cost_usd": 0.202911,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -689,11 +718,12 @@
           "cache_read_tokens": 1071587,
           "cache_write_tokens": 41270,
           "input_tokens": 1113032,
-          "output_tokens": 8798
+          "output_tokens": 8798,
+          "uncached_input_tokens": 175
         }
       },
       "h45-29": {
-        "cost_usd": 1.394425,
+        "cost_usd": 0.218928,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -701,11 +731,12 @@
           "cache_read_tokens": 1131053,
           "cache_write_tokens": 44444,
           "input_tokens": 1175685,
-          "output_tokens": 10016
+          "output_tokens": 10016,
+          "uncached_input_tokens": 188
         }
       },
       "h45-30": {
-        "cost_usd": 1.13098,
+        "cost_usd": 0.184266,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -713,11 +744,12 @@
           "cache_read_tokens": 912894,
           "cache_write_tokens": 33820,
           "input_tokens": 946896,
-          "output_tokens": 10104
+          "output_tokens": 10104,
+          "uncached_input_tokens": 182
         }
       },
       "h45-31": {
-        "cost_usd": 1.012174,
+        "cost_usd": 0.171876,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -725,11 +757,12 @@
           "cache_read_tokens": 803375,
           "cache_write_tokens": 36923,
           "input_tokens": 840458,
-          "output_tokens": 9045
+          "output_tokens": 9045,
+          "uncached_input_tokens": 160
         }
       },
       "h45-32": {
-        "cost_usd": 1.436042,
+        "cost_usd": 0.217768,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -737,11 +770,12 @@
           "cache_read_tokens": 1174869,
           "cache_write_tokens": 43405,
           "input_tokens": 1218464,
-          "output_tokens": 9167
+          "output_tokens": 9167,
+          "uncached_input_tokens": 190
         }
       },
       "h45-33": {
-        "cost_usd": 1.335381,
+        "cost_usd": 0.22456,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -749,11 +783,12 @@
           "cache_read_tokens": 1067338,
           "cache_write_tokens": 43483,
           "input_tokens": 1111018,
-          "output_tokens": 12655
+          "output_tokens": 12655,
+          "uncached_input_tokens": 197
         }
       },
       "h45-34": {
-        "cost_usd": 1.137911,
+        "cost_usd": 0.187269,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -761,11 +796,12 @@
           "cache_read_tokens": 917535,
           "cache_write_tokens": 33107,
           "input_tokens": 950829,
-          "output_tokens": 10789
+          "output_tokens": 10789,
+          "uncached_input_tokens": 187
         }
       },
       "h45-35": {
-        "cost_usd": 1.150663,
+        "cost_usd": 0.19157,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -773,11 +809,12 @@
           "cache_read_tokens": 920135,
           "cache_write_tokens": 38958,
           "input_tokens": 959272,
-          "output_tokens": 10136
+          "output_tokens": 10136,
+          "uncached_input_tokens": 179
         }
       },
       "h45-36": {
-        "cost_usd": 1.212779,
+        "cost_usd": 0.190193,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -785,11 +822,12 @@
           "cache_read_tokens": 986083,
           "cache_write_tokens": 36503,
           "input_tokens": 1022767,
-          "output_tokens": 9155
+          "output_tokens": 9155,
+          "uncached_input_tokens": 181
         }
       },
       "h45-37": {
-        "cost_usd": 1.395973,
+        "cost_usd": 0.228526,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -797,11 +835,12 @@
           "cache_read_tokens": 1123525,
           "cache_write_tokens": 43922,
           "input_tokens": 1167643,
-          "output_tokens": 12215
+          "output_tokens": 12215,
+          "uncached_input_tokens": 196
         }
       },
       "h45-38": {
-        "cost_usd": 1.15864,
+        "cost_usd": 0.184973,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -809,11 +848,12 @@
           "cache_read_tokens": 939926,
           "cache_write_tokens": 33741,
           "input_tokens": 973851,
-          "output_tokens": 9724
+          "output_tokens": 9724,
+          "uncached_input_tokens": 184
         }
       },
       "h45-39": {
-        "cost_usd": 1.083422,
+        "cost_usd": 0.177968,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -821,11 +861,12 @@
           "cache_read_tokens": 870988,
           "cache_write_tokens": 34466,
           "input_tokens": 905636,
-          "output_tokens": 9521
+          "output_tokens": 9521,
+          "uncached_input_tokens": 182
         }
       },
       "h45-40": {
-        "cost_usd": 1.401479,
+        "cost_usd": 0.216511,
         "model": "claude-haiku-4-5",
         "note": null,
         "pricing_key": "claude-haiku-4-5",
@@ -833,11 +874,12 @@
           "cache_read_tokens": 1146011,
           "cache_write_tokens": 38957,
           "input_tokens": 1185157,
-          "output_tokens": 10605
+          "output_tokens": 10605,
+          "uncached_input_tokens": 189
         }
       },
       "h55-01": {
-        "cost_usd": 0.187118,
+        "cost_usd": 0.044989,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -845,11 +887,12 @@
           "cache_read_tokens": 1322431,
           "cache_write_tokens": 98855,
           "input_tokens": 1421338,
-          "output_tokens": 38806
+          "output_tokens": 38806,
+          "uncached_input_tokens": 52
         }
       },
       "h55-02": {
-        "cost_usd": 0.271424,
+        "cost_usd": 0.050977,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -857,11 +900,12 @@
           "cache_read_tokens": 2096188,
           "cache_write_tokens": 108279,
           "input_tokens": 2204541,
-          "output_tokens": 32946
+          "output_tokens": 32946,
+          "uncached_input_tokens": 74
         }
       },
       "h55-03": {
-        "cost_usd": 0.210189,
+        "cost_usd": 0.04633,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -869,11 +913,12 @@
           "cache_read_tokens": 1540681,
           "cache_write_tokens": 97914,
           "input_tokens": 1638651,
-          "output_tokens": 37356
+          "output_tokens": 37356,
+          "uncached_input_tokens": 56
         }
       },
       "h55-04": {
-        "cost_usd": 0.292078,
+        "cost_usd": 0.049663,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -881,11 +926,12 @@
           "cache_read_tokens": 2328175,
           "cache_write_tokens": 95974,
           "input_tokens": 2424239,
-          "output_tokens": 28752
+          "output_tokens": 28752,
+          "uncached_input_tokens": 90
         }
       },
       "h55-05": {
-        "cost_usd": 0.14587,
+        "cost_usd": 0.040922,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -893,11 +939,12 @@
           "cache_read_tokens": 955345,
           "cache_write_tokens": 94138,
           "input_tokens": 1049521,
-          "output_tokens": 39195
+          "output_tokens": 39195,
+          "uncached_input_tokens": 38
         }
       },
       "h55-06": {
-        "cost_usd": 0.267449,
+        "cost_usd": 0.05084,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -905,11 +952,12 @@
           "cache_read_tokens": 2067100,
           "cache_write_tokens": 98985,
           "input_tokens": 2166159,
-          "output_tokens": 35577
+          "output_tokens": 35577,
+          "uncached_input_tokens": 74
         }
       },
       "h55-07": {
-        "cost_usd": 0.200049,
+        "cost_usd": 0.047907,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -917,11 +965,12 @@
           "cache_read_tokens": 1424369,
           "cache_write_tokens": 97050,
           "input_tokens": 1521473,
-          "output_tokens": 43054
+          "output_tokens": 43054,
+          "uncached_input_tokens": 54
         }
       },
       "h55-08": {
-        "cost_usd": 0.246218,
+        "cost_usd": 0.054472,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -929,11 +978,12 @@
           "cache_read_tokens": 1809081,
           "cache_write_tokens": 108384,
           "input_tokens": 1917527,
-          "output_tokens": 45653
+          "output_tokens": 45653,
+          "uncached_input_tokens": 62
         }
       },
       "h55-09": {
-        "cost_usd": 0.203934,
+        "cost_usd": 0.047811,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -941,11 +991,12 @@
           "cache_read_tokens": 1463519,
           "cache_write_tokens": 97712,
           "input_tokens": 1561283,
-          "output_tokens": 41914
+          "output_tokens": 41914,
+          "uncached_input_tokens": 52
         }
       },
       "h55-10": {
-        "cost_usd": 0.270423,
+        "cost_usd": 0.048957,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -953,11 +1004,12 @@
           "cache_read_tokens": 2123708,
           "cache_write_tokens": 90948,
           "input_tokens": 2214734,
-          "output_tokens": 32688
+          "output_tokens": 32688,
+          "uncached_input_tokens": 78
         }
       },
       "h55-11": {
-        "cost_usd": 0.159696,
+        "cost_usd": 0.042436,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -965,11 +1017,12 @@
           "cache_read_tokens": 1081359,
           "cache_write_tokens": 91238,
           "input_tokens": 1172641,
-          "output_tokens": 40427
+          "output_tokens": 40427,
+          "uncached_input_tokens": 44
         }
       },
       "h55-12": {
-        "cost_usd": 0.196195,
+        "cost_usd": 0.047896,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -977,11 +1030,12 @@
           "cache_read_tokens": 1379152,
           "cache_write_tokens": 103832,
           "input_tokens": 1483030,
-          "output_tokens": 42242
+          "output_tokens": 42242,
+          "uncached_input_tokens": 46
         }
       },
       "h55-13": {
-        "cost_usd": 0.27213,
+        "cost_usd": 0.051651,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -989,11 +1043,12 @@
           "cache_read_tokens": 2107934,
           "cache_write_tokens": 96857,
           "input_tokens": 2204869,
-          "output_tokens": 36913
+          "output_tokens": 36913,
+          "uncached_input_tokens": 78
         }
       },
       "h55-14": {
-        "cost_usd": 0.24468,
+        "cost_usd": 0.044291,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -1001,11 +1056,12 @@
           "cache_read_tokens": 1915359,
           "cache_write_tokens": 88526,
           "input_tokens": 2003959,
-          "output_tokens": 28129
+          "output_tokens": 28129,
+          "uncached_input_tokens": 74
         }
       },
       "h55-15": {
-        "cost_usd": 0.152951,
+        "cost_usd": 0.040262,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -1013,11 +1069,12 @@
           "cache_read_tokens": 1038663,
           "cache_write_tokens": 88227,
           "input_tokens": 1126934,
-          "output_tokens": 37686
+          "output_tokens": 37686,
+          "uncached_input_tokens": 44
         }
       },
       "h55-16": {
-        "cost_usd": 0.242148,
+        "cost_usd": 0.055544,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -1025,11 +1082,12 @@
           "cache_read_tokens": 1750268,
           "cache_write_tokens": 115769,
           "input_tokens": 1866091,
-          "output_tokens": 47130
+          "output_tokens": 47130,
+          "uncached_input_tokens": 54
         }
       },
       "h55-17": {
-        "cost_usd": 0.240029,
+        "cost_usd": 0.0529,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -1037,11 +1095,12 @@
           "cache_read_tokens": 1762869,
           "cache_write_tokens": 108422,
           "input_tokens": 1871353,
-          "output_tokens": 43424
+          "output_tokens": 43424,
+          "uncached_input_tokens": 62
         }
       },
       "h55-18": {
-        "cost_usd": 0.248513,
+        "cost_usd": 0.050355,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -1049,11 +1108,12 @@
           "cache_read_tokens": 1887932,
           "cache_write_tokens": 93650,
           "input_tokens": 1981644,
-          "output_tokens": 39527
+          "output_tokens": 39527,
+          "uncached_input_tokens": 62
         }
       },
       "h55-19": {
-        "cost_usd": 0.255734,
+        "cost_usd": 0.054368,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -1061,11 +1121,12 @@
           "cache_read_tokens": 1912170,
           "cache_write_tokens": 101493,
           "input_tokens": 2013733,
-          "output_tokens": 45105
+          "output_tokens": 45105,
+          "uncached_input_tokens": 70
         }
       },
       "h55-20": {
-        "cost_usd": 0.274588,
+        "cost_usd": 0.05429,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -1073,11 +1134,12 @@
           "cache_read_tokens": 2097975,
           "cache_write_tokens": 105007,
           "input_tokens": 2203052,
-          "output_tokens": 40355
+          "output_tokens": 40355,
+          "uncached_input_tokens": 70
         }
       },
       "h55-21": {
-        "cost_usd": 0.267383,
+        "cost_usd": 0.049369,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -1085,11 +1147,12 @@
           "cache_read_tokens": 2082974,
           "cache_write_tokens": 97170,
           "input_tokens": 2180218,
-          "output_tokens": 32771
+          "output_tokens": 32771,
+          "uncached_input_tokens": 74
         }
       },
       "h55-22": {
-        "cost_usd": 0.233453,
+        "cost_usd": 0.048193,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -1097,11 +1160,12 @@
           "cache_read_tokens": 1756986,
           "cache_write_tokens": 95607,
           "input_tokens": 1852663,
-          "output_tokens": 37331
+          "output_tokens": 37331,
+          "uncached_input_tokens": 70
         }
       },
       "h55-23": {
-        "cost_usd": 0.198535,
+        "cost_usd": 0.04962,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -1109,11 +1173,12 @@
           "cache_read_tokens": 1380055,
           "cache_write_tokens": 109099,
           "input_tokens": 1489200,
-          "output_tokens": 44354
+          "output_tokens": 44354,
+          "uncached_input_tokens": 46
         }
       },
       "h55-24": {
-        "cost_usd": 0.267574,
+        "cost_usd": 0.050495,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -1121,11 +1186,12 @@
           "cache_read_tokens": 2074106,
           "cache_write_tokens": 96675,
           "input_tokens": 2170851,
-          "output_tokens": 35326
+          "output_tokens": 35326,
+          "uncached_input_tokens": 70
         }
       },
       "h55-25": {
-        "cost_usd": 0.21305,
+        "cost_usd": 0.054193,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -1133,11 +1199,12 @@
           "cache_read_tokens": 1479869,
           "cache_write_tokens": 108695,
           "input_tokens": 1588612,
-          "output_tokens": 51606
+          "output_tokens": 51606,
+          "uncached_input_tokens": 48
         }
       },
       "h55-26": {
-        "cost_usd": 0.308607,
+        "cost_usd": 0.05446,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -1145,11 +1212,12 @@
           "cache_read_tokens": 2430040,
           "cache_write_tokens": 111426,
           "input_tokens": 2541540,
-          "output_tokens": 32448
+          "output_tokens": 32448,
+          "uncached_input_tokens": 74
         }
       },
       "h55-27": {
-        "cost_usd": 0.241869,
+        "cost_usd": 0.050184,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -1157,11 +1225,12 @@
           "cache_read_tokens": 1823973,
           "cache_write_tokens": 92876,
           "input_tokens": 1916927,
-          "output_tokens": 40654
+          "output_tokens": 40654,
+          "uncached_input_tokens": 78
         }
       },
       "h55-28": {
-        "cost_usd": 0.28395,
+        "cost_usd": 0.051517,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -1169,11 +1238,12 @@
           "cache_read_tokens": 2224853,
           "cache_write_tokens": 99481,
           "input_tokens": 2324408,
-          "output_tokens": 33651
+          "output_tokens": 33651,
+          "uncached_input_tokens": 74
         }
       },
       "h55-29": {
-        "cost_usd": 0.219194,
+        "cost_usd": 0.049185,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -1181,11 +1251,12 @@
           "cache_read_tokens": 1602286,
           "cache_write_tokens": 97802,
           "input_tokens": 1700146,
-          "output_tokens": 41863
+          "output_tokens": 41863,
+          "uncached_input_tokens": 58
         }
       },
       "h55-30": {
-        "cost_usd": 0.198422,
+        "cost_usd": 0.047101,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -1193,11 +1264,12 @@
           "cache_read_tokens": 1414577,
           "cache_write_tokens": 98634,
           "input_tokens": 1513261,
-          "output_tokens": 41242
+          "output_tokens": 41242,
+          "uncached_input_tokens": 50
         }
       },
       "h55-31": {
-        "cost_usd": 0.2458,
+        "cost_usd": 0.05333,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -1205,11 +1277,12 @@
           "cache_read_tokens": 1821533,
           "cache_write_tokens": 103170,
           "input_tokens": 1924763,
-          "output_tokens": 44424
+          "output_tokens": 44424,
+          "uncached_input_tokens": 60
         }
       },
       "h55-32": {
-        "cost_usd": 0.249624,
+        "cost_usd": 0.051577,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -1217,11 +1290,12 @@
           "cache_read_tokens": 1879628,
           "cache_write_tokens": 100849,
           "input_tokens": 1980535,
-          "output_tokens": 40337
+          "output_tokens": 40337,
+          "uncached_input_tokens": 58
         }
       },
       "h55-33": {
-        "cost_usd": 0.263583,
+        "cost_usd": 0.049746,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -1229,11 +1303,12 @@
           "cache_read_tokens": 2040231,
           "cache_write_tokens": 98141,
           "input_tokens": 2138446,
-          "output_tokens": 34137
+          "output_tokens": 34137,
+          "uncached_input_tokens": 74
         }
       },
       "h55-34": {
-        "cost_usd": 0.293718,
+        "cost_usd": 0.058116,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -1241,11 +1316,12 @@
           "cache_read_tokens": 2250681,
           "cache_write_tokens": 105341,
           "input_tokens": 2356112,
-          "output_tokens": 44865
+          "output_tokens": 44865,
+          "uncached_input_tokens": 90
         }
       },
       "h55-35": {
-        "cost_usd": 0.215489,
+        "cost_usd": 0.051227,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -1253,11 +1329,12 @@
           "cache_read_tokens": 1536331,
           "cache_write_tokens": 106289,
           "input_tokens": 1642674,
-          "output_tokens": 45145
+          "output_tokens": 45145,
+          "uncached_input_tokens": 54
         }
       },
       "h55-36": {
-        "cost_usd": 0.370716,
+        "cost_usd": 0.066686,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -1265,11 +1342,12 @@
           "cache_read_tokens": 2915244,
           "cache_write_tokens": 125053,
           "input_tokens": 3040371,
-          "output_tokens": 43789
+          "output_tokens": 43789,
+          "uncached_input_tokens": 74
         }
       },
       "h55-37": {
-        "cost_usd": 0.190076,
+        "cost_usd": 0.045808,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -1277,11 +1355,12 @@
           "cache_read_tokens": 1348695,
           "cache_write_tokens": 93980,
           "input_tokens": 1442723,
-          "output_tokens": 41138
+          "output_tokens": 41138,
+          "uncached_input_tokens": 48
         }
       },
       "h55-38": {
-        "cost_usd": 0.235846,
+        "cost_usd": 0.055547,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -1289,11 +1368,12 @@
           "cache_read_tokens": 1692461,
           "cache_write_tokens": 110526,
           "input_tokens": 1803041,
-          "output_tokens": 49603
+          "output_tokens": 49603,
+          "uncached_input_tokens": 54
         }
       },
       "h55-39": {
-        "cost_usd": 0.307474,
+        "cost_usd": 0.061712,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -1301,11 +1381,12 @@
           "cache_read_tokens": 2337981,
           "cache_write_tokens": 119635,
           "input_tokens": 2457686,
-          "output_tokens": 46742
+          "output_tokens": 46742,
+          "uncached_input_tokens": 70
         }
       },
       "h55-40": {
-        "cost_usd": 0.213879,
+        "cost_usd": 0.046472,
         "model": "claude-haiku-5-5",
         "note": null,
         "pricing_key": "claude-haiku-5-5",
@@ -1313,7 +1394,8 @@
           "cache_read_tokens": 1579753,
           "cache_write_tokens": 94317,
           "input_tokens": 1674130,
-          "output_tokens": 37758
+          "output_tokens": 37758,
+          "uncached_input_tokens": 60
         }
       }
     },
