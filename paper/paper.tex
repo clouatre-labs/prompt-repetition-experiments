@@ -12,18 +12,66 @@
 \captionsetup{justification=raggedright,singlelinecheck=false}
 \usepackage{longtable}
 % Versions and settings quoted in Part II; sources: MAIN-RUN-2026-11-27.md, protocol.md
-% table_effects.tex and table_means.tex (verbatim from analysis-output/) carry a leading empty
-% cell in their second header row: one more cell than the body has columns. This wrapper inputs
-% the fragment unmodified under a column spec with one extra trailing column and shifts each
-% \multicolumn span by one so the header labels sit over their columns.
-\newcommand{\inputexpfragment}[2]{%
+% table_effects.tex and table_means.tex (verbatim from analysis-output/) start their second
+% header row with an empty cell and give the first \multicolumn one column too many. This wrapper
+% inputs the fragment unmodified: it shortens the first \multicolumn span of each header row by
+% one (the empty cell fills the gap) and typesets every \multicolumn label in a parbox so that a
+% long label wraps instead of spilling over its neighbouring columns. #3 is an \ifcase body,
+% indexed by the span, giving the parbox width (0pt keeps the label unwrapped).
+\newif\ifprexpfirstmc
+\newcommand{\inputexpfragment}[3]{%
   \begingroup
   \let\prexptabular\tabular
   \let\prexpmulticolumn\multicolumn
+  \let\prexptoprule\toprule
   \def\tabular##1{\prexptabular{#2}}%
-  \def\multicolumn##1##2##3{\prexpmulticolumn{\the\numexpr##1-1\relax}{##2}{##3}}%
+  \def\toprule{\noalign{\global\prexpfirstmctrue}\prexptoprule}%
+  \def\multicolumn##1##2##3{%
+    \prexpmulticolumn{\ifprexpfirstmc\the\numexpr##1-1\relax\else##1\fi}{##2}%
+      {\parbox{\ifcase\numexpr\ifprexpfirstmc##1-1\else##1\fi\relax#3\fi}{\centering##3}}%
+    \global\prexpfirstmcfalse}%
   \input{#1}%
   \endgroup}
+% table_exclusions.tex lists failure\_mode for every excluded run. The analysis records no failure
+% mode for any of them (all ten are contamination), so the column is omitted here. This wrapper
+% reads the fragment line by line, drops the third cell of the header and of every data row, and
+% fails the build if a data row ever carries a failure mode instead of "--". The file is unchanged.
+\newread\prexpstream
+\def\prexpend{\errmessage{prexp: internal marker executed}}
+\def\prexprow#1 & #2 & #3 & #4 & #5 \\\prexpend{%
+  \def\prexpthird{#3}\def\prexpdash{--}%
+  \ifx\prexpthird\prexpdash\else
+    \errmessage{table_exclusions: run #1 carries failure mode "#3"; keep the failure-mode column}\fi
+  \gdef\prexpout{#1 & #2 & #4 & #5 \\}}
+\def\prexphead Run & Reason & failure\_mode & Overlap element & Overlap defuse \\\prexpend{%
+  \gdef\prexpout{Run & Reason & Overlap element & Overlap defuse \\}}
+\def\prexpplain#1\prexpend{\gdef\prexpout{#1}}
+\def\prexpdispatch#1{\def\prexpkind{plain}%
+  \ifx#1\prexpend\else
+    \ifx#1h\def\prexpkind{row}\else\ifx#1R\def\prexpkind{head}\fi\fi
+  \fi
+  \csname prexp\prexpkind\endcsname#1}
+\def\prexploop{\ifeof\prexpstream\else
+  \read\prexpstream to \prexpline
+  \expandafter\prexpdispatch\prexpline\prexpend
+  \xdef\prexpall{\expandafter\unexpanded\expandafter{\prexpall}\expandafter\unexpanded\expandafter{\prexpout}}%
+  \expandafter\prexploop\fi}
+\newcommand{\inputexpexclusions}[1]{%
+  \global\let\prexpall\empty
+  \openin\prexpstream=#1
+  \endlinechar=-1
+  \prexploop
+  \endlinechar=13
+  \closein\prexpstream
+  \begingroup
+  \let\prexptabular\tabular
+  \def\tabular##1{\prexptabular{llrr}}%
+  \prexpall
+  \endgroup}
+% Typeset its argument at natural width, shrunk to \linewidth only when it would overflow.
+\newsavebox{\prexpbox}
+\newcommand{\fitbox}[1]{\sbox{\prexpbox}{#1}\ifdim\wd\prexpbox>\linewidth
+  \resizebox{\linewidth}{!}{\usebox{\prexpbox}}\else\usebox{\prexpbox}\fi}
 \newcommand{\goosever}{1.61.1}
 \newcommand{\preregurl}{https://doi.org/10.5281/zenodo.24611615}
 \newcommand{\preregdoi}{10.5281/zenodo.24611615}
@@ -435,18 +483,20 @@ Pooled over models by effect, the unweighted mean of the two $r$ values is posit
 
 \begin{table}[h]
 \centering\small
+\captionsetup{skip=4pt}
 \setlength{\tabcolsep}{3pt}
 \caption{\small \textbf{Pre-registered effect of prompt repetition per model (Experiment 5).} Fragment \texttt{tables/table\_effects.tex}, copied verbatim from the analysis output. Rank-biserial $r$ (treatment as $x$; positive favors treatment), two-sided Mann-Whitney $p$, seeded percentile bootstrap over 1000 resamples. Kept runs: 18 control and 18 treatment per \texttt{claude-haiku-4-5}; 18 control and 16 treatment per \texttt{claude-haiku-5-5}.}
 \label{tab:exp5effects}
-\resizebox{\linewidth}{!}{\inputexpfragment{tables/table_effects}{lrrrrrr}}
+\fitbox{\inputexpfragment{tables/table_effects}{lrrrrr}{\or0pt\or103pt\or80pt}}
 \end{table}
 
 \begin{table}[h]
 \centering\small
+\captionsetup{skip=4pt}
 \setlength{\tabcolsep}{3pt}
 \caption{\small \textbf{Primary and co-reported outcomes by arm, both models pooled (Experiment 5).} Fragment \texttt{tables/table\_means.tex}, copied verbatim from the analysis output. Pass is the proportion of C3, C4 and C5 values at or above 0.5 over all kept runs of the arm, with Wilson 95\% CI.}
 \label{tab:exp5means}
-\resizebox{\linewidth}{!}{\inputexpfragment{tables/table_means}{lrrrrrrrrr}}
+\fitbox{\inputexpfragment{tables/table_means}{lrrrrrrrr}{\or0pt\or100pt\or0pt\or0pt\or200pt}}
 \end{table}
 
 Arm means are close on both scales: mean \texttt{primary\_total} 1.3818 in control against 1.3671 in treatment, medians 1.6099 and 1.2916, and pass proportion 0.5278 against 0.5098 with overlapping Wilson intervals.
@@ -466,6 +516,7 @@ The treatment arm costs more than the control arm, consistent with Part~I: the s
 
 \begin{table}[h]
 \centering\small
+\captionsetup{skip=4pt}
 \caption{\small \textbf{Cache-adjusted cost and raw tokens by arm (Experiment 5).} Fragment \texttt{tables/table\_cost.tex}, copied verbatim from the analysis output. Sums over the 70 kept runs; input tokens exclude cache-read tokens.}
 \label{tab:exp5cost}
 \input{tables/table_cost}
@@ -829,11 +880,12 @@ The per-run record (\autoref{tab:exp5perrun}) marks each excluded run with the r
 
 \begin{table}[h]
 \centering\small
-\caption{\small \textbf{Excluded runs (Experiment 5).} Fragment \texttt{tables/table\_exclusions.tex}, copied verbatim from the analysis output. Overlap is the Jaccard similarity of each query draft's cited identifiers against the vendored PHP node-type vocabulary; it is descriptive and not an exclusion trigger.}
+\caption{\small \textbf{Excluded runs (Experiment 5).} Fragment \texttt{tables/table\_exclusions.tex}, copied verbatim from the analysis output except that its \texttt{failure\_mode} column is omitted: no excluded run carries a failure mode (every run exited normally). Overlap is the Jaccard similarity of each query draft's cited identifiers against the vendored PHP node-type vocabulary; it is descriptive and not an exclusion trigger.}
 \label{tab:exp5exclusions}
-\input{tables/table_exclusions}
+\inputexpexclusions{tables/table_exclusions.tex}
 \end{table}
 
+\clearpage
 \section{Per-Run Scores, Experiment 5}
 \label{app:exp5}
 
@@ -987,10 +1039,9 @@ h55-treatment & 0.0 & 0.6    & 0.0 & 0.8521 & 0.8 & 0.6    & 2.2521 & 0.08113460
 \begin{table}[h]
 \centering\small
 \setlength{\tabcolsep}{3pt}
-\captionsetup{labelformat=empty}
-\caption{\small \textbf{Table S1.} Not pre-registered. Per-model effect with all 80 runs included.}
+\caption{\small \textbf{Per-model effect with all 80 runs included (not pre-registered).}}
 \label{tab:exp5s1}
-\resizebox{\linewidth}{!}{%
+\fitbox{%
 \begin{tabular}{llrrrrrr}
 \toprule
 Outcome & Model & n treatment & n control & r & p & Bootstrap 95\% CI & Pooled r \\
