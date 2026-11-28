@@ -134,7 +134,7 @@ Exp5 has its own layout: `protocol.md`, `PRE-REGISTRATION.md`, `AMENDMENTS.md`, 
 | `effect_size.pooled_r` | number or null | Unweighted mean of the per-model `r` values (effects are pooled, not raw scores) |
 | `effect_size.interaction_r` | number or null | Exploratory only: difference between the two per-model effects; null with fewer than two models |
 | `effect_size.convention` | string | Sign convention: `r = 2*U1/(n1*n2) - 1` with `U1` taken for x=treatment, so positive `r` means treatment > control; a zero-variance pair of arms reports `p=null`, `r=0` and a note; NaN and Infinity are never emitted |
-| `cost.per_run` | object | Per `run_id`: `model`, `pricing_key`, `cost_usd` (cache-adjusted USD, 6 decimals, or null with a `note` when the model is unknown or a needed rate is unverified) and raw `tokens{input_tokens, output_tokens, cache_read_tokens, cache_write_tokens}` |
+| `cost.per_run` | object | Per `run_id`: `model`, `pricing_key`, `cost_usd` (cache-adjusted USD, 6 decimals, or null with a `note` when the model is unknown, a needed rate is unverified or `input_tokens` is below the cached tokens) and raw `tokens{input_tokens, uncached_input_tokens, cache_read_tokens, cache_write_tokens, output_tokens}`; the latency log's `input_tokens` includes the cached tokens, so uncached input is `input_tokens - cache_read_tokens - cache_write_tokens` |
 | `cost.per_arm` | object | Per arm: `cost_usd` (null if any run is unpriced), `priced_runs`, `unpriced_runs`, raw `tokens` totals |
 | `cost.pricing_retrieved_on` | string | Retrieval date of `pricing.json` (2026-11-27); `claude-haiku-5-5` cache rates are `verified: false` with the prompt-length tier recorded |
 | `assertions` | array | `{name, status: pass, fail or skipped, detail}` for coverage (scores, label-map and latency-log run ids), recomputed label-map `sha256_*` hashes (recomputed from `runner-prompt.md`, `scorer-prompt.md` and `analysis.py`) and zero thinking tokens (`null` = not captured, skipped; `0` = captured and zero) |
@@ -150,7 +150,7 @@ Exp5 has its own layout: `protocol.md`, `PRE-REGISTRATION.md`, `AMENDMENTS.md`, 
 | `analysis.json` | The full result: `arms`, `effect_size` (primary outcome `primary_total`), `effect_size_minus_c5` (co-reported `primary_total` minus C5), `criteria`, `criteria_by_model`, `cost`, `exclusions`, `assertions`, `n_runs`, `n_scored`, `outcome`, `bootstrap_seed`, `analyzed_at`. Top-level fields are described in the Exp5 analysis output table above |
 | `table_means.tex` | Per-arm n, mean, median, SD, pass proportion with Wilson 95% CI, for both outcomes |
 | `table_effects.tex` | Per-model Mann-Whitney r, p and bootstrap 95% CI, for both outcomes |
-| `table_cost.tex` | Per-arm USD, input tokens and cache-read tokens |
+| `table_cost.tex` | Per-arm USD, uncached input, cache-read, cache-write and output tokens |
 | `table_exclusions.tex` | One row per excluded run: run, reason, `failure_mode`, overlap of the two query drafts |
 
 The four `.tex` files are the same fragments copied byte for byte into `paper/tables/`.

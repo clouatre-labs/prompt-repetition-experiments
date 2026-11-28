@@ -104,7 +104,7 @@ uv run pytest
 uv run python -m pyflakes gen_recipes.py run.py tests
 ```
 
-The main run itself (80 live delegate sessions; 1 h 48 min 39 s and USD 54.00 in the recorded run, `cost.per_arm` in `analysis-output`/`analysis.json`):
+The main run itself (80 live delegate sessions; 1 h 48 min 39 s; USD 9.06 over the 70 kept runs and USD 10.22 over all 80, `cost.per_arm` and `cost.per_run` in `analysis-output`/`analysis.json`; the harness `accumulated_cost` is USD 11.56, the gap being the unpriced `claude-haiku-5-5` tier, see `experiments/exp5-php-grammar-powered/AMENDMENTS.md`):
 
 ```bash
 uv run gen_recipes.py --plan plans/main.csv

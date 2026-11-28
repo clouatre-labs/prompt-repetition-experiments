@@ -213,10 +213,12 @@ def sha256_file(path: Path) -> str | None:
 def run_cost(row: dict, pricing: dict) -> dict:
     """Cache-adjusted USD for one latency row; null with a note if unpriced.
 
-    Anthropic usage semantics: ``input_tokens`` already excludes cached
-    tokens, so cache reads and writes are billed in full on top of the input
-    charge. Nothing is subtracted from ``input_tokens``; the formula is
-    input*in + cache_read*read + cache_write*write + output*out.
+    Harness semantics: the latency log's ``input_tokens`` is the total prompt
+    input and already includes the cache reads and writes (``total_tokens =
+    input_tokens + output_tokens``; e.g. h45-01: 1001659 = 993353 + 8306). The
+    uncached input is ``input_tokens - cache_read_tokens -
+    cache_write_tokens`` and the formula is uncached*in + cache_read*read +
+    cache_write*write + output*out.
     """
     model = row.get("model")
     key = next((k for k in pricing if model == k or (model or "").startswith(k)), None)
@@ -225,11 +227,18 @@ def run_cost(row: dict, pricing: dict) -> dict:
         tokens = {k: int(row.get(k) or 0) for k in fields}
     except (TypeError, ValueError):
         tokens = {k: None for k in fields}
+        tokens["uncached_input_tokens"] = None
         return {"model": model, "pricing_key": key, "cost_usd": None, "tokens": tokens, "note": "invalid token count: not an integer"}
     if key is None:
+        tokens["uncached_input_tokens"] = None
         return {"model": model, "pricing_key": None, "cost_usd": None, "tokens": tokens, "note": "unknown model: no pricing entry"}
     price = pricing[key]
-    rates = {"input_tokens": price["input"], "output_tokens": price["output"],
+    uncached = tokens["input_tokens"] - tokens["cache_read_tokens"] - tokens["cache_write_tokens"]
+    tokens["uncached_input_tokens"] = uncached
+    if uncached < 0:
+        tokens["uncached_input_tokens"] = None
+        return {"model": model, "pricing_key": key, "cost_usd": None, "tokens": tokens, "note": "input_tokens below cached tokens: usage shape not expected"}
+    rates = {"uncached_input_tokens": price["input"], "output_tokens": price["output"],
              "cache_read_tokens": price["cache_read"], "cache_write_tokens": price["cache_write"]}
     missing = [t for t, rate in rates.items() if rate is None and tokens[t] > 0]
     if missing:
@@ -394,7 +403,7 @@ def analyse(scores, labels, latency, pricing, exp_dir: Path, seed: int, exclusio
     for arm in ARMS:
         ids = arms[arm]["runs"]
         vals = [costs[i]["cost_usd"] for i in ids if i in costs and costs[i]["cost_usd"] is not None]
-        toks = {k: sum(costs[i]["tokens"][k] for i in ids if i in costs) for k in ("input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens")}
+        toks = {k: sum(costs[i]["tokens"][k] or 0 for i in ids if i in costs) for k in ("input_tokens", "uncached_input_tokens", "cache_read_tokens", "cache_write_tokens", "output_tokens")}
         cost_by_arm[arm] = {
             "cost_usd": round(sum(vals), 6) if vals and len(vals) == len([i for i in ids if i in costs]) else None,
             "priced_runs": len(vals),
@@ -441,7 +450,7 @@ def analyse(scores, labels, latency, pricing, exp_dir: Path, seed: int, exclusio
         "effect_size": {**_effect_block(by_outcome["primary_total"], seed), "outcome": "primary_total"},
         "effect_size_minus_c5": {**_effect_block(by_outcome["primary_total_minus_c5"], seed), "outcome": "primary_total_minus_c5"},
         "cost": {"unit": "USD", "pricing_retrieved_on": pricing.get("retrieved_on"),
-                 "note": "cache-adjusted: input, output, cache read and cache write billed at their own rates; null when a rate is unverified or the model is unknown",
+                 "note": "cache-adjusted: the latency log's input_tokens includes cache reads and writes, so uncached input = input_tokens - cache_read_tokens - cache_write_tokens is billed at the input rate and cached tokens at their own rates; null when a rate is unverified, the model is unknown or input_tokens is below the cached tokens",
                  "per_run": costs, "per_arm": cost_by_arm},
         "assertions": build_assertions(all_scores, labels, latency, exp_dir, exclusions),
     }
@@ -463,10 +472,14 @@ def write_latex(result: dict, out: Path) -> None:
         rows.append(f"{tex(model)} & {fmt(e['r'])} & {fmt(e['p'])} & [{fmt(b['low'])}, {fmt(b['high'])}] & {fmt(m['r'])} & [{fmt(m['bootstrap']['low'])}, {fmt(m['bootstrap']['high'])}] \\\\")
     (out / "table_effects.tex").write_text(
         "\\begin{tabular}{lrrrrr}\n\\toprule\nModel & r & p & Bootstrap 95\\% CI & r & Bootstrap 95\\% CI \\\\\n & \\multicolumn{4}{{c}}{{primary\\_total = C3 + C4 + C5}} & \\multicolumn{2}{{c}}{{primary\\_total minus C5 (co-reported)}} \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
-    rows = [f"{tex(arm)} & {fmt(result['cost']['per_arm'][arm]['cost_usd'], 6)} & {result['cost']['per_arm'][arm]['tokens']['input_tokens']} & {result['cost']['per_arm'][arm]['tokens']['cache_read_tokens']} \\\\"
-            for arm in ARMS if arm in result["cost"]["per_arm"]]
+    rows = []
+    for arm in ARMS:
+        if arm in result["cost"]["per_arm"]:
+            t = result['cost']['per_arm'][arm]['tokens']
+            rows.append(f"{tex(arm)} & {fmt(result['cost']['per_arm'][arm]['cost_usd'], 6)} & {t['uncached_input_tokens']} & {t['cache_read_tokens']} & {t['cache_write_tokens']} & {t['output_tokens']} \\\\"
+    )
     (out / "table_cost.tex").write_text(
-        "\\begin{tabular}{lrrr}\n\\toprule\nArm & USD & Input tokens & Cache-read tokens \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+        "\\begin{tabular}{lrrrrr}\n\\toprule\nArm & USD & Uncached input & Cache-read & Cache-write & Output \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
 def write_exclusions_latex(result: dict, out: Path) -> None:

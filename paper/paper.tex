@@ -497,7 +497,7 @@ The treatment arm costs more than the control arm, consistent with Part~I: the s
 \begin{table}[h]
 \centering\small
 \captionsetup{skip=4pt}
-\caption{\small \textbf{Cache-adjusted cost and raw tokens by arm (Experiment 5).} Fragment \texttt{tables/table\_cost.tex}, copied verbatim from the analysis output. Sums over the 70 kept runs; input tokens exclude cache-read tokens.}
+\caption{\small \textbf{Cache-adjusted cost and raw tokens by arm (Experiment 5).} Fragment \texttt{tables/table\_cost.tex}, copied verbatim from the analysis output. Sums over the 70 kept runs; uncached input is input tokens minus cache-read and cache-write tokens.}
 \label{tab:exp5cost}
 \input{tables/table_cost}
 \end{table}
@@ -526,12 +526,15 @@ Every interval again includes zero, and the pooled $r$ under the no-exclusion re
 
 \paragraph{Deviations.}
 \label{subsec:exp5deviations}
-Two facts, without interpretation.
+Three facts, without interpretation.
 First, the protocol states that the owner records the sha256 of the sealed label map in the pre-registration file before the first spawn.
 That row was written after the run instead.
 The value itself was read from the sealed file before any run had finished, and hashing the committed file reproduces it.
 Second, the analysis script exits non-zero on one assertion that hashes file paths the harness does not seal, namely a prompt-body hash and tree hashes.
 The assertion is a check-implementation mismatch; the sealed hashes were re-verified by hand with the sealing definitions after the run, and the outputs were written and are byte-reproducible.
+Third, the pre-registered cache-adjustment rule charged the cached tokens twice, because the harness's \texttt{input\_tokens} already includes them.
+The corrected rule subtracts the cache reads and writes from the input before billing and reproduces the harness's own \texttt{cost\_usd} for every \texttt{claude-haiku-4-5} run; the \texttt{claude-haiku-5-5} runs above the priced tier remain under-priced by the listed rates.
+\autoref{tab:exp5cost} and \texttt{analysis.json} were regenerated after the run; \texttt{protocol.md} is unchanged as deposited, and \texttt{AMENDMENTS.md} records the correction.
 %% Part II end
 
 \section{Threats to Validity}
