@@ -87,7 +87,7 @@ def main() -> None:
         ax.axis("off")
 
     # --- Part I: pilot series -------------------------------------------------
-    ax_l.set_title("Part I: four exploratory pilots\nExp1 to Exp4, one model each", fontsize=12, fontweight="bold",
+    ax_l.set_title("Part I: exploratory pilots\nExp1 to Exp4", fontsize=12, fontweight="bold",
                    loc="left", linespacing=1.4)
     box(ax_l, 0.3, 7.9, 9.4, 1.2, "5 control + 5 treatment runs per experiment", "#4D4D4D", fs=10)
     y = 6.2
@@ -95,11 +95,11 @@ def main() -> None:
         box(ax_l, 0.3, y, 2.2, 1.2, f"{label}\n{runs} runs", BLUE, fs=10, bold=True)
         ax_l.text(2.8, y + 0.6, f"{task}\n{model}", fontsize=9.5, va="center", color=DARK, linespacing=1.3)
         y -= 1.45
-    box(ax_l, 0.3, 0.5, 9.4, 1.1, "binary rubric, single LLM judge (not validated)\nexploratory: no confirmatory claim",
+    box(ax_l, 0.3, 0.5, 9.4, 1.1, "binary rubric, single unvalidated LLM judge\nexploratory: no confirmatory claim",
         "#8C8C8C", fs=9.5)
 
     # --- Part II: Exp5 ---------------------------------------------------------
-    ax_r.set_title(f"Part II: pre-registered Exp5\n{len(models)} models x 2 arms x n = {n_arm[models[0]]} = {n_total} runs",
+    ax_r.set_title(f"Part II: pre-registered Exp5\n{len(models)} models x 2 arms x n = {n_arm[models[0]]}",
                    fontsize=12, fontweight="bold", loc="left", linespacing=1.4)
     box(ax_r, 0.3, 7.9, 9.4, 1.2, "one task: PHP grammar scout (aptu-coder#1864)\nprotocol deposited before the first run",
         "#4D4D4D", fs=10)
@@ -111,8 +111,8 @@ def main() -> None:
         ax_r.text(8.75, y + 0.7, "...", fontsize=12, va="center", ha="center")
         y -= 1.7
     box(ax_r, 0.3, 2.5, 9.4, 1.1,
-        f"executable fractional score, 0 to 3\npre-registered exclusion rule: {n_total} spawned, "
-        f"{n_excluded} excluded, {n_total - n_excluded} analysed", "#8C8C8C", fs=9.5)
+        f"executable score 0 to 3; pre-registered exclusion rule\n"
+        f"{n_total} runs: {n_excluded} excluded, {n_total - n_excluded} analysed", "#8C8C8C", fs=9.5)
     ax_r.text(0.3, 1.75, "odd run = control, even run = treatment, interleaved in plan order", fontsize=9.5, va="center",
               color=DARK)
     ax_r.add_patch(plt.Rectangle((0.3, 0.85), 0.5, 0.5, fc=BLUE, ec=DARK, lw=0.8))
@@ -126,7 +126,7 @@ def main() -> None:
     renderer = fig.canvas.get_renderer()
     for ax in (ax_l, ax_r):
         ab = ax.get_window_extent(renderer)
-        for t in ax.texts:
+        for t in ax.texts + [ax.title]:
             if not t.get_text():
                 continue
             tb = t.get_window_extent(renderer)
