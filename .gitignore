@@ -4,3 +4,12 @@
 
 # Python bytecode
 __pycache__/
+
+# Experiment-root uv.lock is not part of the pre-registered deposit (scorer/ and analysis/ locks are)
+experiments/*/uv.lock
+
+# LaTeX build artifacts (tectonic)
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
