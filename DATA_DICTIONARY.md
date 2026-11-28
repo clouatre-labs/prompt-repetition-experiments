@@ -11,7 +11,7 @@ The repository holds five experiments. Exp1 to Exp4 are exploratory pilots (`exp
 - `scores.json`: Detailed rubric scoring with justifications
 - Supporting files: `label-map.json`, `rubric.md`, `runner-prompt.md`, `scorer-prompt.md`, `protocol.md`
 
-Exp5 has its own layout: `protocol.md`, `PRE-REGISTRATION.md`, `AMENDMENTS.md`, `plans/`, `run.py`, `gen_recipes.py`, `runner-prompt.md`, `label-map.json`, `latency-log.jsonl`, `tool-log.jsonl`, `outputs/<run_id>/`, `scores.json`, `scorer/`, `analysis/` and `analysis-output/`. Its files are described in the Exp5 notes under each section below and in the experiment `README.md`.
+Exp5 has its own layout: `protocol.md`, `PRE-REGISTRATION.md`, `AMENDMENTS.md`, `plans/`, `recipes/`, `run.py`, `gen_recipes.py`, `runner-prompt.md`, `label-map.json`, `latency-log.jsonl`, `tool-log.jsonl`, `outputs/<run_id>/`, `scores.json`, `scorer/`, `analysis/` and `analysis-output/`. Its files are described in the Exp5 notes under each section below and in the experiment `README.md`.
 
 **Token Data Note**: Token counts are recovered from `sessions.db` accumulated_input_tokens / accumulated_output_tokens / accumulated_total_tokens columns and backfilled into analysis.json and efficiency.json. These accumulated columns are authoritative; per-turn token columns in sessions.db are not used.
 

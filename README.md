@@ -128,7 +128,7 @@ experiments/
   exp3-kotlin-grammar/        # Pilot: same layout
   exp-swift-grammar-mercury/  # Pilot: analysis.json, scores-main-run.json, SUMMARY.md, sessions/
   exp5-php-grammar-powered/   # Confirmatory: protocol.md, PRE-REGISTRATION.md, AMENDMENTS.md, README.md,
-                               #   plans/, run.py, gen_recipes.py, runner-prompt.md, label-map.json,
+                               #   plans/, recipes/, run.py, gen_recipes.py, runner-prompt.md, label-map.json,
                                #   latency-log.jsonl, tool-log.jsonl, outputs/<run_id>/, scores.json,
                                #   scorer/, analysis/, analysis-output/, MAIN-RUN-2026-11-27.md
 irr/                          # Second-judge check data (Exp1 to Exp3)
