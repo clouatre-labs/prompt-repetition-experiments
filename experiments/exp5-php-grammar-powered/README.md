@@ -14,7 +14,7 @@ Exp5 asks the Exp1 to Exp4 question (does a verbatim second copy of the prompt i
 
 ## Files
 
-`gen_recipes.py` (plan CSV to recipes), `run.py` (seal, spawn, backfill), `runner-prompt.md`, `plans/` (`main.csv` with 80 runs, `pilot.csv` with 4 runs, `pilot-h45-recheck.csv`, `smoke-haiku45.csv`), `tests/`, `scorer/` (offline scorer, rubric record `HEADROOM-pilot.md`, pilot evidence), `analysis/` (statistics and cost). Generated and not tracked: `recipes/recipe-*.yaml`, `label-map.json`, `latency-log.jsonl`, `tool-log.jsonl`.
+`gen_recipes.py` (plan CSV to recipes), `run.py` (seal, spawn, backfill), `runner-prompt.md`, `plans/` (`main.csv` with 80 runs, `pilot.csv` with 4 runs, `pilot-h45-recheck.csv`, `smoke-haiku45.csv`), `tests/`, `scorer/` (offline scorer, rubric record `HEADROOM-pilot.md`, pilot evidence), `analysis/` (statistics and cost). Generated and tracked: `recipes/recipe-*.yaml` (regenerate with `gen_recipes.py --plan plans/main.csv`; `run.py` refuses stale recipes), `label-map.json`, `latency-log.jsonl`, `tool-log.jsonl`. Not tracked: `uv.lock` at this directory (the pre-registered locks are `scorer/uv.lock` and `analysis/uv.lock`).
 
 ## Commands
 
