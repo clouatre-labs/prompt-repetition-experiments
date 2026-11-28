@@ -140,7 +140,7 @@ def main() -> None:
         pb = patch.get_window_extent(renderer)
         margins = (tb.x0 - pb.x0, pb.x1 - tb.x1, tb.y0 - pb.y0, pb.y1 - tb.y1)
         assert min(margins) >= 10, f"text too close to its box edge: {artist.get_text()!r} margins l/r/t/b {margins}"
-    fig.savefig(OUT, dpi=150, bbox_inches="tight", pad_inches=0.25)
+    fig.savefig(OUT, dpi=150, bbox_inches="tight", pad_inches=0.4)
     print(f"Saved {OUT.relative_to(ROOT)}")
 
 

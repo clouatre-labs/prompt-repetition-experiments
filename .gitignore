@@ -1,3 +1,6 @@
 # Agentic workflow artifacts
 .handoff/
 .worktrees/
+
+# Python bytecode
+__pycache__/
