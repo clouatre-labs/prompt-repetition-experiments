@@ -60,12 +60,15 @@ def exp5_rows() -> list[dict[str, str]]:
         return list(csv.DictReader(fh))
 
 
+BOX_TEXTS: list = []  # (text artist, patch) filled by box(); checked in main()
+
+
 def box(ax, x, y, w, h, text, fc, tc="white", fs=9, bold=False):
-    ax.add_patch(
-        FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.08", fc=fc, ec=DARK, lw=0.8)
-    )
-    ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=fs, color=tc,
-            fontweight="bold" if bold else "normal", linespacing=1.3)
+    patch = FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.08", fc=fc, ec=DARK, lw=0.8)
+    ax.add_patch(patch)
+    artist = ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=fs, color=tc,
+                     fontweight="bold" if bold else "normal", linespacing=1.3)
+    BOX_TEXTS.append((artist, patch))
 
 
 def main() -> None:
@@ -110,8 +113,8 @@ def main() -> None:
             ax_r.add_patch(plt.Rectangle((4.85 + 0.95 * k, y + 0.2), 0.8, 1.0, fc=fc, ec=DARK, lw=0.8))
         ax_r.text(8.75, y + 0.7, "...", fontsize=12, va="center", ha="center")
         y -= 1.7
-    box(ax_r, 0.3, 2.5, 9.4, 1.1,
-        f"executable score 0 to 3; pre-registered exclusion rule\n"
+    box(ax_r, 0.3, 2.3, 9.4, 1.6,
+        "executable score, 0 to 3\npre-registered exclusion rule applied\n"
         f"{n_total} runs: {n_excluded} excluded, {n_total - n_excluded} analysed", "#8C8C8C", fs=9.5)
     ax_r.text(0.3, 1.75, "odd run = control, even run = treatment, interleaved in plan order", fontsize=9.5, va="center",
               color=DARK)
@@ -122,6 +125,7 @@ def main() -> None:
 
     fig.tight_layout(pad=1.2)
     # Guard: no text may leave its axes horizontally or the canvas (titles may sit above the axes).
+    fig.set_dpi(150)
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
     for ax in (ax_l, ax_r):
@@ -131,6 +135,11 @@ def main() -> None:
                 continue
             tb = t.get_window_extent(renderer)
             assert tb.x0 >= ab.x0 - 1 and tb.x1 <= ab.x1 + 1, f"text leaves its axes: {t.get_text()!r}"
+    for artist, patch in BOX_TEXTS:
+        tb = artist.get_window_extent(renderer)
+        pb = patch.get_window_extent(renderer)
+        margins = (tb.x0 - pb.x0, pb.x1 - tb.x1, tb.y0 - pb.y0, pb.y1 - tb.y1)
+        assert min(margins) >= 10, f"text too close to its box edge: {artist.get_text()!r} margins l/r/t/b {margins}"
     fig.savefig(OUT, dpi=150, bbox_inches="tight", pad_inches=0.25)
     print(f"Saved {OUT.relative_to(ROOT)}")
 
