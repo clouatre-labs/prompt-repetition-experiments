@@ -105,22 +105,32 @@ def main() -> None:
         "#4D4D4D", fs=10)
     y = 5.9
     for m in models:
-        box(ax_r, 0.3, y, 3.4, 1.4, f"{m}\n{n_arm[m]} control + {n_arm[m]} treatment", BLUE, fs=9.5, bold=True)
+        box(ax_r, 0.3, y, 4.3, 1.4, f"{m}\n{n_arm[m]} control + {n_arm[m]} treatment", BLUE, fs=9, bold=True)
         for k, fc in enumerate((BLUE, ORANGE, BLUE, ORANGE)):
-            ax_r.add_patch(plt.Rectangle((3.95 + 1.0 * k, y + 0.2), 0.85, 1.0, fc=fc, ec=DARK, lw=0.8))
-        ax_r.text(8.0, y + 0.7, "...", fontsize=12, va="center", ha="center")
+            ax_r.add_patch(plt.Rectangle((4.85 + 0.95 * k, y + 0.2), 0.8, 1.0, fc=fc, ec=DARK, lw=0.8))
+        ax_r.text(8.75, y + 0.7, "...", fontsize=12, va="center", ha="center")
         y -= 1.7
-    box(ax_r, 0.3, 2.3, 9.4, 1.1,
+    box(ax_r, 0.3, 2.5, 9.4, 1.1,
         f"executable fractional score, 0 to 3\npre-registered exclusion rule: {n_total} spawned, "
         f"{n_excluded} excluded, {n_total - n_excluded} analysed", "#8C8C8C", fs=9.5)
-    ax_r.text(0.3, 1.55, "odd run = control, even run = treatment, interleaved in plan order", fontsize=9.5, va="center",
+    ax_r.text(0.3, 1.75, "odd run = control, even run = treatment, interleaved in plan order", fontsize=9.5, va="center",
               color=DARK)
-    ax_r.add_patch(plt.Rectangle((0.3, 0.75), 0.5, 0.5, fc=BLUE, ec=DARK, lw=0.8))
-    ax_r.text(1.0, 1.0, "control: task prompt once", fontsize=9.5, va="center")
-    ax_r.add_patch(plt.Rectangle((5.3, 0.75), 0.5, 0.5, fc=ORANGE, ec=DARK, lw=0.8))
-    ax_r.text(6.0, 1.0, "treatment: task prompt twice, verbatim", fontsize=9.5, va="center")
+    ax_r.add_patch(plt.Rectangle((0.3, 0.85), 0.5, 0.5, fc=BLUE, ec=DARK, lw=0.8))
+    ax_r.text(1.0, 1.1, "control: task prompt once", fontsize=9.5, va="center")
+    ax_r.add_patch(plt.Rectangle((0.3, 0.1), 0.5, 0.5, fc=ORANGE, ec=DARK, lw=0.8))
+    ax_r.text(1.0, 0.35, "treatment: task prompt twice, verbatim", fontsize=9.5, va="center")
 
     fig.tight_layout(pad=1.2)
+    # Guard: no text may leave its axes horizontally or the canvas (titles may sit above the axes).
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    for ax in (ax_l, ax_r):
+        ab = ax.get_window_extent(renderer)
+        for t in ax.texts:
+            if not t.get_text():
+                continue
+            tb = t.get_window_extent(renderer)
+            assert tb.x0 >= ab.x0 - 1 and tb.x1 <= ab.x1 + 1, f"text leaves its axes: {t.get_text()!r}"
     fig.savefig(OUT, dpi=150, bbox_inches="tight", pad_inches=0.25)
     print(f"Saved {OUT.relative_to(ROOT)}")
 
