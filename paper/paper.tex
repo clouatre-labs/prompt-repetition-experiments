@@ -12,26 +12,6 @@
 \captionsetup{justification=raggedright,singlelinecheck=false}
 \usepackage{longtable}
 % Versions and settings quoted in Part II; sources: MAIN-RUN-2026-11-27.md, protocol.md
-% table_effects.tex and table_means.tex (verbatim from analysis-output/) start their second
-% header row with an empty cell and give the first \multicolumn one column too many. This wrapper
-% inputs the fragment unmodified: it shortens the first \multicolumn span of each header row by
-% one (the empty cell fills the gap) and typesets every \multicolumn label in a parbox so that a
-% long label wraps instead of spilling over its neighbouring columns. #3 is an \ifcase body,
-% indexed by the span, giving the parbox width (0pt keeps the label unwrapped).
-\newif\ifprexpfirstmc
-\newcommand{\inputexpfragment}[3]{%
-  \begingroup
-  \let\prexptabular\tabular
-  \let\prexpmulticolumn\multicolumn
-  \let\prexptoprule\toprule
-  \def\tabular##1{\prexptabular{#2}}%
-  \def\toprule{\noalign{\global\prexpfirstmctrue}\prexptoprule}%
-  \def\multicolumn##1##2##3{%
-    \prexpmulticolumn{\ifprexpfirstmc\the\numexpr##1-1\relax\else##1\fi}{##2}%
-      {\parbox{\ifcase\numexpr\ifprexpfirstmc##1-1\else##1\fi\relax#3\fi}{\centering##3}}%
-    \global\prexpfirstmcfalse}%
-  \input{#1}%
-  \endgroup}
 % table_exclusions.tex lists failure\_mode for every excluded run. The analysis records no failure
 % mode for any of them (all ten are contamination), so the column is omitted here. This wrapper
 % reads the fragment line by line, drops the third cell of the header and of every data row, and
@@ -485,18 +465,18 @@ Pooled over models by effect, the unweighted mean of the two $r$ values is posit
 \centering\small
 \captionsetup{skip=4pt}
 \setlength{\tabcolsep}{3pt}
-\caption{\small \textbf{Pre-registered effect of prompt repetition per model (Experiment 5).} Fragment \texttt{tables/table\_effects.tex}, copied verbatim from the analysis output. Rank-biserial $r$ (treatment as $x$; positive favors treatment), two-sided Mann-Whitney $p$, seeded percentile bootstrap over 1000 resamples. Kept runs: 18 control and 18 treatment per \texttt{claude-haiku-4-5}; 18 control and 16 treatment per \texttt{claude-haiku-5-5}.}
+\caption{\small \textbf{Pre-registered effect of prompt repetition per model (Experiment 5).} Data rows are copied verbatim from \texttt{analysis-output/table\_effects.tex}; the header is regrouped over its two outcomes. Rank-biserial $r$ (treatment as $x$; positive favors treatment), two-sided Mann-Whitney $p$, seeded percentile bootstrap over 1000 resamples. Kept runs: 18 control and 18 treatment per \texttt{claude-haiku-4-5}; 18 control and 16 treatment per \texttt{claude-haiku-5-5}.}
 \label{tab:exp5effects}
-\fitbox{\inputexpfragment{tables/table_effects}{lrrrrr}{\or0pt\or103pt\or80pt}}
+\fitbox{\input{tables/table_effects}}
 \end{table}
 
 \begin{table}[h]
 \centering\small
 \captionsetup{skip=4pt}
 \setlength{\tabcolsep}{3pt}
-\caption{\small \textbf{Primary and co-reported outcomes by arm, both models pooled (Experiment 5).} Fragment \texttt{tables/table\_means.tex}, copied verbatim from the analysis output. Pass is the proportion of C3, C4 and C5 values at or above 0.5 over all kept runs of the arm, with Wilson 95\% CI.}
+\caption{\small \textbf{Primary and co-reported outcomes by arm, both models pooled (Experiment 5).} Data rows are copied verbatim from \texttt{analysis-output/table\_means.tex}; the header is regrouped over its two outcomes. Pass is the proportion of C3, C4 and C5 values at or above 0.5 over all kept runs of the arm, with Wilson 95\% CI.}
 \label{tab:exp5means}
-\fitbox{\inputexpfragment{tables/table_means}{lrrrrrrrr}{\or0pt\or100pt\or0pt\or0pt\or200pt}}
+\fitbox{\input{tables/table_means}}
 \end{table}
 
 Arm means are close on both scales: mean \texttt{primary\_total} 1.3818 in control against 1.3671 in treatment, medians 1.6099 and 1.2916, and pass proportion 0.5278 against 0.5098 with overlapping Wilson intervals.
