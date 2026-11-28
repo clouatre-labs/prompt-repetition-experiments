@@ -80,56 +80,48 @@ def main() -> None:
     n_arm = {m: v["control"] for m, v in per_arm.items()}
     assert all(v["control"] == v["treatment"] for v in per_arm.values()), "arms are unbalanced in plans/main.csv"
 
-    fig, (ax_l, ax_r) = plt.subplots(1, 2, figsize=(10, 4.7), gridspec_kw={"width_ratios": [1, 1.35]})
+    fig, (ax_l, ax_r) = plt.subplots(1, 2, figsize=(10, 5.2), gridspec_kw={"width_ratios": [1, 1.25]})
+    for ax in (ax_l, ax_r):
+        ax.set_xlim(0, 10)
+        ax.set_ylim(0, 10)
+        ax.axis("off")
 
     # --- Part I: pilot series -------------------------------------------------
-    ax_l.set_xlim(0, 10)
-    ax_l.set_ylim(0, 10)
-    ax_l.axis("off")
-    ax_l.set_title("Part I: four exploratory pilots\nExp1 to Exp4, one model each", fontsize=11, fontweight="bold", loc="left")
-    box(ax_l, 0.3, 8.4, 9.4, 1.1, "one delegate model per experiment, one task\n5 control + 5 treatment runs each",
-        "#4D4D4D", fs=9)
-    y = 6.9
+    ax_l.set_title("Part I: four exploratory pilots\nExp1 to Exp4, one model each", fontsize=12, fontweight="bold",
+                   loc="left", linespacing=1.4)
+    box(ax_l, 0.3, 7.9, 9.4, 1.2, "5 control + 5 treatment runs per experiment", "#4D4D4D", fs=10)
+    y = 6.2
     for label, model, runs, task in pilots:
-        box(ax_l, 0.3, y, 2.0, 1.1, f"{label}\n{runs} runs", BLUE, fs=9, bold=True)
-        ax_l.text(2.55, y + 0.55, f"{task}\n{model}", fontsize=8, va="center", color=DARK)
-        y -= 1.25
-    box(ax_l, 0.3, 0.9, 9.4, 1.0, "binary rubric, single LLM judge (not validated)\nno confirmatory claim",
-        "#8C8C8C", fs=8.5)
+        box(ax_l, 0.3, y, 2.2, 1.2, f"{label}\n{runs} runs", BLUE, fs=10, bold=True)
+        ax_l.text(2.8, y + 0.6, f"{task}\n{model}", fontsize=9.5, va="center", color=DARK, linespacing=1.3)
+        y -= 1.45
+    box(ax_l, 0.3, 0.5, 9.4, 1.1, "binary rubric, single LLM judge (not validated)\nexploratory: no confirmatory claim",
+        "#8C8C8C", fs=9.5)
 
     # --- Part II: Exp5 ---------------------------------------------------------
-    ax_r.set_xlim(0, 10)
-    ax_r.set_ylim(0, 10)
-    ax_r.axis("off")
-    ax_r.set_title(
-        f"Part II: pre-registered Exp5\n{len(models)} models x 2 arms x n = {n_arm[models[0]]} = {n_total} runs",
-        fontsize=11, fontweight="bold", loc="left",
-    )
-    box(ax_r, 0.3, 8.4, 9.4, 1.1, "one task: PHP grammar scout (aptu-coder#1864)\nprotocol deposited before the first run",
-        "#4D4D4D", fs=9)
-    y = 6.6
+    ax_r.set_title(f"Part II: pre-registered Exp5\n{len(models)} models x 2 arms x n = {n_arm[models[0]]} = {n_total} runs",
+                   fontsize=12, fontweight="bold", loc="left", linespacing=1.4)
+    box(ax_r, 0.3, 7.9, 9.4, 1.2, "one task: PHP grammar scout (aptu-coder#1864)\nprotocol deposited before the first run",
+        "#4D4D4D", fs=10)
+    y = 5.9
     for m in models:
-        box(ax_r, 0.3, y, 3.3, 1.25, f"{m}\n{n_arm[m]} control + {n_arm[m]} treatment", BLUE, fs=8.5, bold=True)
+        box(ax_r, 0.3, y, 3.4, 1.4, f"{m}\n{n_arm[m]} control + {n_arm[m]} treatment", BLUE, fs=9.5, bold=True)
         for k, fc in enumerate((BLUE, ORANGE, BLUE, ORANGE)):
-            ax_r.add_patch(plt.Rectangle((3.75 + 1.05 * k, y + 0.15), 0.9, 0.95, fc=fc, ec=DARK, lw=0.8))
-        ax_r.text(7.95, y + 0.62, "...", fontsize=11, va="center", ha="center")
-        ax_r.text(8.3, y + 0.62, f"odd run = control, even run = treatment\ninterleaved in plan order",
-                  fontsize=8, va="center", color=DARK)
-        y -= 1.45
-    box(ax_r, 0.3, 3.6, 9.4, 1.0,
-        f"executable fractional score 0 to 3\npre-registered exclusion rule: {n_total} spawned, "
-        f"{n_excluded} excluded, {n_total - n_excluded} analysed",
-        "#8C8C8C", fs=8.5)
-    ax_r.text(0.3, 2.3, "Legend", fontsize=8.5, fontweight="bold", color=DARK)
-    ax_r.add_patch(plt.Rectangle((1.6, 2.25), 0.45, 0.45, fc=BLUE, ec=DARK, lw=0.8))
-    ax_r.text(2.15, 2.47, "control: task prompt once", fontsize=8, va="center")
-    ax_r.add_patch(plt.Rectangle((1.6, 1.65), 0.45, 0.45, fc=ORANGE, ec=DARK, lw=0.8))
-    ax_r.text(2.15, 1.87, "treatment: task prompt twice (verbatim)", fontsize=8, va="center")
-    ax_r.text(0.3, 0.6, "Sources: experiments/*/analysis.json (n_per_group), exp5-php-grammar-powered/plans/main.csv",
-              fontsize=7.5, color=GREY)
+            ax_r.add_patch(plt.Rectangle((3.95 + 1.0 * k, y + 0.2), 0.85, 1.0, fc=fc, ec=DARK, lw=0.8))
+        ax_r.text(8.0, y + 0.7, "...", fontsize=12, va="center", ha="center")
+        y -= 1.7
+    box(ax_r, 0.3, 2.3, 9.4, 1.1,
+        f"executable fractional score, 0 to 3\npre-registered exclusion rule: {n_total} spawned, "
+        f"{n_excluded} excluded, {n_total - n_excluded} analysed", "#8C8C8C", fs=9.5)
+    ax_r.text(0.3, 1.55, "odd run = control, even run = treatment, interleaved in plan order", fontsize=9.5, va="center",
+              color=DARK)
+    ax_r.add_patch(plt.Rectangle((0.3, 0.75), 0.5, 0.5, fc=BLUE, ec=DARK, lw=0.8))
+    ax_r.text(1.0, 1.0, "control: task prompt once", fontsize=9.5, va="center")
+    ax_r.add_patch(plt.Rectangle((5.3, 0.75), 0.5, 0.5, fc=ORANGE, ec=DARK, lw=0.8))
+    ax_r.text(6.0, 1.0, "treatment: task prompt twice, verbatim", fontsize=9.5, va="center")
 
-    fig.tight_layout()
-    fig.savefig(OUT, dpi=150)
+    fig.tight_layout(pad=1.2)
+    fig.savefig(OUT, dpi=150, bbox_inches="tight", pad_inches=0.25)
     print(f"Saved {OUT.relative_to(ROOT)}")
 
 

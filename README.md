@@ -147,7 +147,7 @@ This research involves no human subjects. All experimental runs are automated LL
   author  = {Clouatre, Hugues and Diogo Barry, Amadou},
   year    = {2026},
   doi     = {10.5281/zenodo.20039271},
-  note    = {Preprint. Universit{\'e} de Bordeaux; INRS. Supplementary dataset: \url{https://doi.org/10.5281/zenodo.19696593}},
+  note    = {Preprint, Université de Bordeaux and INRS. Dataset: https://doi.org/10.5281/zenodo.19696593},
 }
 ```
 
