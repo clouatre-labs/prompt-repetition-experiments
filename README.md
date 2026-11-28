@@ -36,9 +36,9 @@ Does repeating the instruction prompt verbatim improve task-success rates for LL
 
 The study has two parts. Part I is a pilot series (Exp1 to Exp4), labelled exploratory: one model per experiment, $n=5$ per condition, binary rubric scoring by a single LLM judge that was not independently validated. Part II is the pre-registered confirmatory experiment (Exp5): two models, a control and a treatment arm for each, $n=20$ per arm and model, executable fractional scoring, and a protocol deposited before the first run.
 
-![Study design: four exploratory pilots with one model each, then the pre-registered Exp5 with two models, two arms, n = 20 per arm, interleaved run order.](figures/fig0-design.png)
+![Study design: four exploratory pilots with one model each, then the pre-registered Exp5 with two models, two arms, n = 20 per arm, interleaved run order.](figures/fig1-design.png)
 
-*Figure 0: The two parts of the study. Sources: `experiments/*/analysis.json` (`n_per_group`) and `experiments/exp5-php-grammar-powered/plans/main.csv`, `analysis-output/analysis.json`.*
+*Figure 1: The two parts of the study. Sources: `experiments/*/analysis.json` (`n_per_group`) and `experiments/exp5-php-grammar-powered/plans/main.csv`, `analysis-output/analysis.json`.*
 
 ## Experiments
 

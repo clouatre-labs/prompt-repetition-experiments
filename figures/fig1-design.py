@@ -1,7 +1,7 @@
-"""Figure 0: the two parts of the study (pilots, then the pre-registered Exp5 design).
+"""Figure 1: the two parts of the study (pilots, then the pre-registered Exp5 design).
 
 Runs from the repository root:
-    uv run --with 'matplotlib>=3.7' --with 'numpy>=1.24' python figures/fig0-design.py
+    uv run --with 'matplotlib>=3.7' --with 'numpy>=1.24' python figures/fig1-design.py
 
 Every value drawn is read from committed data:
   - pilot run counts: experiments/exp{1,2,3}-*/analysis.json and
@@ -25,7 +25,7 @@ from matplotlib.patches import FancyBboxPatch
 ROOT = Path(__file__).resolve().parent.parent
 EXP = ROOT / "experiments"
 EXP5 = EXP / "exp5-php-grammar-powered"
-OUT = Path(__file__).resolve().parent / "fig0-design.png"
+OUT = Path(__file__).resolve().parent / "fig1-design.png"
 
 BLUE, ORANGE, GREY, DARK = "#0072B2", "#E69F00", "#B0B0B0", "#222222"
 
@@ -80,13 +80,13 @@ def main() -> None:
     n_arm = {m: v["control"] for m, v in per_arm.items()}
     assert all(v["control"] == v["treatment"] for v in per_arm.values()), "arms are unbalanced in plans/main.csv"
 
-    fig, (ax_l, ax_r) = plt.subplots(1, 2, figsize=(10, 4.4), gridspec_kw={"width_ratios": [1, 1.35]})
+    fig, (ax_l, ax_r) = plt.subplots(1, 2, figsize=(10, 4.7), gridspec_kw={"width_ratios": [1, 1.35]})
 
     # --- Part I: pilot series -------------------------------------------------
     ax_l.set_xlim(0, 10)
     ax_l.set_ylim(0, 10)
     ax_l.axis("off")
-    ax_l.set_title("Part I: four exploratory pilots (Exp1 to Exp4)", fontsize=11, fontweight="bold", loc="left")
+    ax_l.set_title("Part I: four exploratory pilots\nExp1 to Exp4, one model each", fontsize=11, fontweight="bold", loc="left")
     box(ax_l, 0.3, 8.4, 9.4, 1.1, "one delegate model per experiment, one task\n5 control + 5 treatment runs each",
         "#4D4D4D", fs=9)
     y = 6.9
@@ -102,7 +102,7 @@ def main() -> None:
     ax_r.set_ylim(0, 10)
     ax_r.axis("off")
     ax_r.set_title(
-        f"Part II: pre-registered Exp5 ({len(models)} models x 2 arms x n = {n_arm[models[0]]} = {n_total} runs)",
+        f"Part II: pre-registered Exp5\n{len(models)} models x 2 arms x n = {n_arm[models[0]]} = {n_total} runs",
         fontsize=11, fontweight="bold", loc="left",
     )
     box(ax_r, 0.3, 8.4, 9.4, 1.1, "one task: PHP grammar scout (aptu-coder#1864)\nprotocol deposited before the first run",
