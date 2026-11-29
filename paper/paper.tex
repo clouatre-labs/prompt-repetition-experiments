@@ -96,10 +96,11 @@
 \vspace{3mm}
 \textbf{Context:} Prompt repetition is the verbatim duplication of an input, so that one copy of a query becomes two.
 It improves accuracy for non-reasoning large language models (LLMs) on retrieval and multiple-choice benchmarks.
-\textbf{Objective:} We ask whether non-reasoning LLM agents in multi-step pipelines gain task success from a verbatim second copy of their instructions, and whether the answer depends on the model.
+\textbf{Objective:} We ask whether LLM agents run without enabled reasoning effort gain task success in multi-step pipelines from a verbatim second copy of their instructions, and whether the answer depends on the model.
 \textbf{Method:} Four exploratory pilot experiments, each with one model, five runs per condition and a single unvalidated LLM judge, motivated a pre-registered confirmatory experiment.
 It ran two Claude Haiku generations with 20 runs per arm and model, an executable 0-to-3 score and a protocol deposited before the first run.
 \textbf{Results:} After ten exclusions under the pre-registered exclusion rule, the rank-biserial effect of repetition is 0.17 for one generation and $-0.01$ for the other; both 95\% bootstrap intervals include zero.
+The generation with the near-zero effect emitted thinking blocks in all 40 of its runs; the other emitted none.
 \textbf{Conclusions:} We find no effect for either model, and the all-runs reading agrees.
 The pilots add a documented rubric-runner co-design failure and the containment requirements that made the confirmatory run possible.
 All data are open.
@@ -126,7 +127,7 @@ Our controlled laboratory design complements this observational corpus:
 it enables causal inference over a single variable, instruction repetition, while holding task, model and temperature constant.
 Whether the analogous repetition of fixed delegate instructions produces similar gains in multi-step agentic pipelines remains untested.
 
-\textbf{RQ:} Does prompt repetition, meaning the duplicate-query pattern applied to delegate instructions, improve task-success rates for non-reasoning LLM agents in multi-step pipelines, and does the answer depend on the model?
+\textbf{RQ:} Does prompt repetition, meaning the duplicate-query pattern applied to delegate instructions, improve task-success rates for LLM agents run without enabled reasoning effort in multi-step pipelines, and does the answer depend on the model?
 
 The paper has two parts.
 Part~I is a pilot series of four exploratory experiments (Exp1 to Exp4) with one model each and a single LLM judge.
@@ -135,7 +136,7 @@ Underpowered and scored by an unvalidated judge, the pilots only motivate Part~I
 the pre-registered, powered confirmatory experiment (Exp5) with model as a factor, executable scoring and a deposited protocol \citep{clouatre2026prereg}.
 
 This paper contributes three things.
-First, the Exp5 result: a null effect of prompt repetition on executable task success for two non-reasoning models at $n{=}20$ per arm.
+First, the Exp5 result: a null effect of prompt repetition on executable task success for two models run without enabled reasoning effort at $n{=}20$ per arm; one of them emitted thinking blocks in every run (Section~\ref{subsec:exp5limits}).
 Second, a formal characterization of \emph{rubric-runner co-design failure} as a distinct evaluation failure mode, shown in Exp3 and addressed by the runner-prompt manipulation of Exp4.
 Third, open datasets of session logs, scoring records, executable scorers and pre-registration materials archived at \href{https://doi.org/10.5281/zenodo.19696593}{DOI:10.5281/zenodo.19696593} \citep{clouatre2026dataset}, which enable replication and secondary analysis.
 Negative results remain rare in software engineering research despite explicit calls to value them \citep{paige2017negative},
@@ -409,11 +410,11 @@ Appendix~\ref{app:partIdesign} details the cap.
 \subsection{Design and pre-registration}
 \label{subsec:exp5design}
 
-Does a verbatim second copy of the task instructions improve the executable task-success score of non-reasoning LLM agents on the PHP grammar scout task?\footnote{\url{https://github.com/clouatre-labs/aptu-coder/issues/1864}} Does the answer depend on the model?
+Does a verbatim second copy of the task instructions improve the executable task-success score of LLM agents run without enabled reasoning effort on the PHP grammar scout task?\footnote{\url{https://github.com/clouatre-labs/aptu-coder/issues/1864}} Does the answer depend on the model?
 The pre-registered hypothesis is no effect of verbatim instruction repetition on the executable task-success score, for each model; the test has no assumed direction.
 Two delegate models, \texttt{claude-haiku-4-5} and \texttt{claude-haiku-5-5}, are each crossed with the two arms.
 The per-model effect is the unit of analysis, and the difference between the two per-model effects is reported as an exploratory interaction.
-The non-reasoning claim rests on model choice: no reasoning or thinking effort is enabled through the framework, and thinking tokens are not measured (Section~\ref{subsec:exp5limits}).
+Both models were run without reasoning effort enabled through the framework; \texttt{claude-haiku-5-5} nevertheless emitted thinking blocks in all 40 of its runs (median 24, range 18 to 30; median 21{,}800.5 thinking characters) and \texttt{claude-haiku-4-5} in none of its 40, and thinking tokens are not captured (Section~\ref{subsec:exp5limits}).
 
 The task is the Scout research task of Part~I, re-targeted to adding PHP language support through tree-sitter-php in a pinned clone of \texttt{aptu-coder} at commit \texttt{132ea687}. The issue thread is the only permitted task-specific external input.
 The control arm carries one copy of the fixed prompt body in the user prompt.
@@ -518,7 +519,8 @@ The treatment arm costs more than the control arm, consistent with Part~I: the s
 \paragraph{Measurement limits.}
 \label{subsec:exp5limits}
 The field \texttt{thinking\_tokens} is reported as \texttt{not\_captured}: the framework's JSON output carries no thinking or reasoning token count.
-Thinking blocks and characters are recorded as a proxy, and the non-reasoning claim rests on model choice.
+Thinking blocks and characters are recorded as a proxy: \texttt{claude-haiku-5-5} emitted thinking blocks in all 40 of its runs (minimum 18, median 24, maximum 30; median 21{,}800.5 thinking characters) and \texttt{claude-haiku-4-5} in none of its 40.
+Both models were run without reasoning effort enabled through the framework, so the model factor is confounded with reasoning output.
 The \texttt{claude-haiku-4-5} control sat at the floor of the primary scale in the pilot (Section~\ref{subsec:exp5task}), so its per-model effect may be bounded by the scale.
 Costs for \texttt{claude-haiku-5-5} runs above the 100k-token price tier are priced at the listed tier.
 
@@ -576,6 +578,7 @@ Task ordering within each session was not randomized or counterbalanced, so orde
 The \texttt{GOOSE\_MAX\_BACKGROUND\_TASKS} concurrency cap serialized Experiment~2 delegates into two batches (Section~\ref{subsec:infrastructure}), so latency or delegation dynamics cannot be assumed uniform across the experiment.
 The pre-registered exclusion rule in Part~II is mechanical and over-inclusive: two excluded runs were flagged for a PHP snippet, not a network call, and one for reading the fence's own source.
 The exclusions were applied as pre-registered and the all-runs sensitivity table (Table~\ref{tab:exp5s1}) does not change the conclusion.
+In Part~II the model factor is confounded with reasoning output: \texttt{claude-haiku-5-5} emitted thinking blocks in every run and \texttt{claude-haiku-4-5} in none (Section~\ref{subsec:exp5limits}), so the near-zero effect of \texttt{claude-haiku-5-5} may reflect that difference in reasoning output rather than the model alone.
 
 \subsection{External Validity}
 
@@ -599,12 +602,13 @@ Taken together, the threats that could mask an effect in Part~II are the bounded
 \section{Conclusion}
 \label{sec:conclusion}
 
-Prompt repetition shows no effect for either model in a pre-registered experiment with two non-reasoning models, $n{=}20$ per arm and model, and executable scoring on a structured software-engineering task in multi-step pipelines.
+Prompt repetition shows no effect for either model in a pre-registered experiment with two models run without enabled reasoning effort, $n{=}20$ per arm and model, and executable scoring on a structured software-engineering task in multi-step pipelines.
 The per-model rank-biserial effects are $0.1667$ and $-0.0069$, both bootstrap intervals include zero, and the co-reported outcome and the all-runs sensitivity table agree.
+\texttt{claude-haiku-5-5}, the model with the near-zero effect, emitted thinking blocks in every run, so its effect is confounded with reasoning output.
 The exploratory pilots that motivated the design contribute two calibration failure modes: ceiling in Exp1, Exp2 and Exp4, and rubric-runner co-design failure in Exp3.
 They also contribute a judge whose passes a second judge rejected in most Exp4 sessions, and the containment without which the task's predecessor issue leaked into pilot runs.
 The evidence points to rubric-runner alignment, headroom measurement and executable scoring as the higher-leverage design investments over instruction emphasis.
-These findings do not extend to the positional-retrieval and multiple-choice settings where prompt repetition's gains are established, nor to reasoning models.
+These findings do not extend to the positional-retrieval and multiple-choice settings where prompt repetition's gains are established, nor to models run with reasoning effort enabled.
 
 \section*{Statements and Declarations}
 
