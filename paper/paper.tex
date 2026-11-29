@@ -239,6 +239,14 @@ In Exp1 the scorer saw each run's condition, because the scoring prompt listed t
 Appendix~\ref{app:partIdesign} gives the full protocol and the task descriptions; Appendix~\ref{app:control-prompt} reproduces the control instruction template.
 Exp4 differs in three respects: the delegate was \texttt{inception/mercury-2.5-preview} via OpenRouter, the entire user \texttt{prompt} block of the recipe was duplicated verbatim, and Goose 1.49.0 was used.
 
+\paragraph{Treatment fidelity in Part I.}
+In Experiments~1 and~2 the orchestrator wrote the delegate instructions itself; the delegates' first messages are preserved in \texttt{raw/} and were checked after the run.
+In Experiment~2 every treatment delegate received its batch's control text twice, verbatim.
+In Experiment~1 treatment-1 received the control text twice, but treatments~2 to~5 received a condensed rewording of the instructions twice, about 2{,}000 characters per copy against the 3{,}805 of the control.
+Control and treatment in Experiment~1 therefore differ in wording and per-copy length as well as in repetition.
+Both arms were at ceiling, so no result changes; Part~II removes the orchestrator from this step, since one script generates the text of both arms.
+No delegate logs survive for Experiment~3, so its fidelity is unverified.
+
 \subsection{Scoring}
 \label{subsec:scoring-validation}
 
@@ -560,6 +568,7 @@ The primary scale of Part~II is bounded at 0 and 3, and its C5 component stayed 
 Goose 1.25.0 ran Experiments~1 and~2, 1.31.1 Experiment~3, 1.49.0 Experiment~4 and \goosever{} Experiment~5.
 Within each experiment the version was constant, so it is not a confound for any single comparison, including the confirmatory one; version-specific changes in agent scheduling or tool-handling logic cannot be ruled out when experiments are compared with each other.
 Three Experiment~3 runs fell back to Bedrock before retrying successfully on Vertex AI, so the transient provider switch cannot be excluded as a minor infrastructure variable.
+In Experiment~1 four of five treatment delegates received a reworded instruction twice rather than the control text twice, and no Experiment~3 delegate logs survive (Section~\ref{subsec:design13}).
 In Part~I a single LLM judge (Claude Haiku~4.5) performed all rubric scoring with no human calibration, and in Experiment~1 it knew each run's condition (\S\ref{sec:preregistration}).
 Whether those scores are reproducible across judges, LLM or human, is untested (\S\ref{subsec:scoring-validation}); a human--model cross-validation remains future work.
 This threat is confined to Part~I: Part~II is scored by an executable program with no judge in the loop.
@@ -622,14 +631,13 @@ A preprint of this manuscript is archived at
 \section{Control Prompt Template}
 \label{app:control-prompt}
 
-The following listing shows the control instruction template, the Scout delegate prompt used in Experiments 1 to 3.
+The following listing shows the structure of the Scout delegate prompt of Experiments~2 and~3. Experiment~1's prompt, written by the orchestrator, differed in wording; both are in the \texttt{raw/} logs where preserved.
 The treatment condition repeats this block verbatim a second time.
 
 \begin{figure}[h]
 \centering
 \captionsetup{labelformat=empty,justification=raggedright,singlelinecheck=false}
-\caption{\small \textbf{Code Snippet 2.} Control prompt template. The treatment condition appends an identical copy immediately below. Sourced from
-\texttt{experiments/exp2-treesitter-synthesis/runner-prompt.md} and \texttt{experiments/exp3-kotlin-grammar/runner-prompt.md}; Experiment~1's instruction files survive only in the orchestrator log of dataset version 1.0.0 (control length 3805 characters).}
+\caption{\small \textbf{Code Snippet 2.} Structure of the Scout delegate prompt, Experiments~2 and~3. Schematic; the full texts are \texttt{runner-prompt.md} and the \texttt{raw/} delegate logs. The treatment condition appends an identical copy immediately below.}
 \label{lst:control-prompt}
 \begin{lstlisting}[language={},breaklines=true,columns=fullflexible]
 # Scout Research Agent
