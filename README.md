@@ -22,7 +22,7 @@
 
 ## Associated Publication
 
-**Clouatre, H., & Diogo Barry, A.** (2026). *Ceiling Effects and Convergence: Null Results for Instruction Repetition in LLM-Agent Pipelines.* Université de Bordeaux; INRS. Preprint: [10.5281/zenodo.20039271](https://doi.org/10.5281/zenodo.20039271). Manuscript under review.
+**Clouatre, H., & Diogo Barry, A.** (2026). *Ceiling Effects and Convergence: Null Results for Instruction Repetition in LLM-Agent Pipelines.* Université de Bordeaux; INRS. Preprint: [10.5281/zenodo.20039271](https://doi.org/10.5281/zenodo.20039271).
 
 - Paper PDF: [`paper/paper.pdf`](paper/paper.pdf); source: [`paper/paper.tex`](paper/paper.tex).
 - Dataset (all versions): [10.5281/zenodo.19696593](https://doi.org/10.5281/zenodo.19696593).
