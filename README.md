@@ -91,8 +91,8 @@ Of the 80 runs, 10 were excluded under the pre-registered rule (all `contaminati
 - Dataset concept DOI (all versions): [10.5281/zenodo.19696593](https://doi.org/10.5281/zenodo.19696593).
 - Version 1.1.0, the Exp5 pre-registration (published 2026-11-27 before the main run): [10.5281/zenodo.24611615](https://doi.org/10.5281/zenodo.24611615). The pre-registration is version 1.1.0 of the dataset record, not a separate record.
 - Version 1.2.0 (2026-11-28), the Exp5 main-run data (`outputs/`, `scores.json`, `analysis-output/`): a new version of the same record, not a separate record; its version DOI is [10.5281/zenodo.24641406](https://doi.org/10.5281/zenodo.24641406).
-- Version 1.3.0 (this release): restores the Experiment 1 and 2 raw delegate session logs and carries the corrected paper. Known issue: the Experiment 3 per-run message counts differ between `analysis.json`, `efficiency.json` and `sessions/` ([#156](https://github.com/clouatre-labs/prompt-repetition-experiments/issues/156)); `analysis.json` is the canonical source.
-- Preprint: [10.5281/zenodo.20039271](https://doi.org/10.5281/zenodo.20039271).
+- Version 1.3.0 (this release), restores the Experiment 1 and 2 raw delegate session logs and carries the corrected paper; its version DOI is [10.5281/zenodo.24664552](https://doi.org/10.5281/zenodo.24664552) (published 2026-11-29, one file `prompt-repetition-experiments-v1.3.0.zip`, 11,620,353 bytes, md5 `df699c88f6162b27170e462413898803`, sha256 `c8f6a9ac15e0518c5ed74bc519224b06a2fe6fa5de128097aa34ee403d40cd04`). Known issue: the Experiment 3 per-run message counts differ between `analysis.json`, `efficiency.json` and `sessions/` ([#156](https://github.com/clouatre-labs/prompt-repetition-experiments/issues/156)); `analysis.json` is the canonical source.
+- Preprint: [10.5281/zenodo.20039271](https://doi.org/10.5281/zenodo.20039271) (concept DOI); version 1.3.0, this manuscript: [10.5281/zenodo.24664553](https://doi.org/10.5281/zenodo.24664553) (published 2026-11-29).
 
 ## Reproducing Exp5
 
