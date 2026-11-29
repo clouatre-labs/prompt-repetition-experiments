@@ -11,7 +11,7 @@
 ## Abstract
 
 **Context:** Prompt repetition is the verbatim duplication of an input, so that one copy of a query becomes two. It improves accuracy for non-reasoning large language models (LLMs) on retrieval and multiple-choice benchmarks.
-**Objective:** We ask whether non-reasoning LLM agents in multi-step pipelines gain task success from a verbatim second copy of their instructions, and whether the answer depends on the model.
+**Objective:** We ask whether LLM agents run without enabled reasoning effort gain task success in multi-step pipelines from a verbatim second copy of their instructions, and whether the answer depends on the model.
 **Method:** Four exploratory pilot experiments, each with one model, five runs per condition and a single unvalidated LLM judge, motivated a pre-registered confirmatory experiment. It ran two Claude Haiku generations with 20 runs per arm and model, an executable 0-to-3 score and a protocol deposited before the first run.
 **Results:** After ten exclusions under the pre-registered exclusion rule, the rank-biserial effect of repetition is 0.17 for one generation and -0.01 for the other; both 95% bootstrap intervals include zero.
 **Conclusions:** We find no effect for either model, and the all-runs reading agrees. The pilots add a documented rubric-runner co-design failure and the containment requirements that made the confirmatory run possible. All data are open.
