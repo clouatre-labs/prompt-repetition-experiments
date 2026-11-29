@@ -9,10 +9,9 @@ authors:
 repository-code: https://github.com/clouatre-labs/prompt-repetition-experiments
 url: https://clouatre.ca/posts/prompt-repetition-agent-evaluation/
 license: Apache-2.0
-date-released: "2026-11-27"
-# Latest release: v1.1.0 (2026-11-27), the Exp5 pre-registration. The Exp5 main-run data
-# (outputs/, scores.json, analysis-output/) will be the next version of the same record;
-# its DOI is not assigned yet and is therefore not listed.
+date-released: "2026-11-28"
+# Latest release: v1.2.0 (2026-11-28), the Exp5 main-run data (outputs/, scores.json,
+# analysis-output/). Its version DOI is assigned by Zenodo at deposit and is added below then.
 identifiers:
   - type: doi
     value: 10.5281/zenodo.19696593
@@ -23,7 +22,7 @@ identifiers:
   - type: doi
     value: 10.5281/zenodo.20039271
     description: Zenodo preprint DOI (associated paper)
-version: "1.1.0"
+version: "1.2.0"
 abstract: >
   120 main-run agent sessions (8,974 archived messages) across five controlled experiments
   testing whether a verbatim second copy of the instructions (prompt repetition) improves
