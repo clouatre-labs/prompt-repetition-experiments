@@ -551,13 +551,14 @@ The judge-related threats are confined to Part~I; the remaining ones narrow the 
 \subsection{Construct Validity}
 
 Structurally unreachable criteria measure runner-prompt completeness rather than agent capability, which limits any conclusion about repetition on those items (Section~\ref{subsec:codesign}).
-The binary pass/fail granularity of each Part~I criterion, chosen to enable blinded automated scoring across 30 sessions, compresses within-condition variance and reduces sensitivity to partial improvements that a polytomous scale would detect.
+The binary pass/fail granularity of each Part~I criterion, chosen to enable blinded automated scoring across the 40 main-run sessions of Part~I, compresses within-condition variance and reduces sensitivity to partial improvements that a polytomous scale would detect.
 Scoring stability across alternative rubric phrasings was not tested in Part~I; a replication with fully aligned criteria ($A{=}1.0$, \S\ref{subsec:codesign}) would test whether the observed effects hold.
 The primary scale of Part~II is bounded at 0 and 3, and its C5 component stayed near the floor, so effects that require headroom on C5 cannot be detected with this task.
 
 \subsection{Internal Validity}
 
-Goose version 1.25.0 was used for Experiments~1 and~2 and version 1.31.1 for Experiment~3; version-specific changes in agent scheduling or tool-handling logic cannot be ruled out as confounds.
+Goose 1.25.0 ran Experiments~1 and~2, 1.31.1 Experiment~3, 1.49.0 Experiment~4 and \goosever{} Experiment~5.
+Within each experiment the version was constant, so it is not a confound for any single comparison, including the confirmatory one; version-specific changes in agent scheduling or tool-handling logic cannot be ruled out when experiments are compared with each other.
 Three Experiment~3 runs fell back to Bedrock before retrying successfully on Vertex AI, so the transient provider switch cannot be excluded as a minor infrastructure variable.
 In Part~I a single LLM judge (Claude Haiku~4.5) performed all rubric scoring with no human calibration, and in Experiment~1 it knew each run's condition (\S\ref{sec:preregistration}).
 Whether those scores are reproducible across judges, LLM or human, is untested (\S\ref{subsec:scoring-validation}); a human--model cross-validation remains future work.
@@ -569,10 +570,10 @@ The exclusions were applied as pre-registered and the all-runs sensitivity table
 
 \subsection{External Validity}
 
-Only four software-engineering tasks were sampled: session-ID refactoring, tree-sitter scanner implementation, Kotlin grammar synthesis, and Swift and PHP grammar synthesis for the Exp4 and Exp5 variants.
+Five software-engineering tasks were sampled: session-ID refactoring, tree-sitter scanner implementation, Kotlin grammar synthesis, Swift grammar synthesis and PHP grammar synthesis.
 This limits generalization to the broader distribution of SWE-bench-style tasks and to non-engineering domains such as data analysis or creative writing.
-Part~I used a single Haiku model at a single temperature, $0.5$, chosen as a compromise between eliminating within-condition variance at temperature 0 and inflating task-failure noise at $n{=}5$.
-Part~II adds a second model as a factor, but both are two generations of one small tier from one vendor, so results may not generalize to reasoning models, larger tiers or other providers.
+Experiments~1 to~3 used one Haiku model at a single temperature, $0.5$, chosen as a compromise between eliminating within-condition variance at temperature 0 and inflating task-failure noise at $n{=}5$; Experiment~4 used a different model (Mercury~2.5 Preview) at the same temperature.
+Part~II adds a second Haiku generation as a factor, but both are two generations of one small tier from one vendor, so results may not generalize to reasoning models, larger tiers or other providers.
 A single agentic framework, Goose, was used; framework-specific features such as delegate spawning semantics or context-window boundaries may interact with prompt repetition in ways that limit generalization to frameworks such as LangGraph or CrewAI.
 The lab setting used pre-defined tasks, isolated repositories and scripted pipeline execution, so the null results may not hold in production pipelines, which face variable task difficulty, real-time API failures and human-in-the-loop interruptions.
 
