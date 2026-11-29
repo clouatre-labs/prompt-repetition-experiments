@@ -243,7 +243,8 @@ Exp4 differs in three respects: the delegate was \texttt{inception/mercury-2.5-p
 \paragraph{Treatment fidelity in Part I.}
 In Experiments~1 and~2 the orchestrator wrote the delegate instructions itself; the delegates' first messages are preserved in \texttt{raw/} and were checked after the run.
 In Experiment~2 every treatment delegate received its batch's control text twice, verbatim.
-In Experiment~1 treatment-1 received the control text twice, but treatments~2 to~5 received a condensed rewording of the instructions twice, about 2{,}000 characters per copy against the 3{,}805 of the control.
+In Experiment~1 treatment-1 received the control text twice, but treatments~2 to~5 received a condensed rewording of the instructions twice: measured as the characters of each copy in the first logged user message, split at the repeated opening line, treatment-1 carried 3{,}907 and 3{,}900, treatment-2 3{,}045 and 3{,}038, and treatments~3 to~5 2{,}947 and 2{,}940.
+The control instruction files measured 3{,}805 bytes each (\texttt{wc -c}, orchestrator log in dataset v1.0.0); the first logged user message of the controls, by the same method, is 3{,}951 characters for control-1 and -2 and 3{,}892 for control-3 to -5.
 Control and treatment in Experiment~1 therefore differ in wording and per-copy length as well as in repetition.
 Both arms were at ceiling, so no result changes; Part~II removes the orchestrator from this step, since one script generates the text of both arms.
 No delegate logs survive for Experiment~3, so its fidelity is unverified.
@@ -494,7 +495,7 @@ Pooled over models by effect, the unweighted mean of the two $r$ values is posit
 \end{table}
 
 Arm means are close on both scales: mean \texttt{primary\_total} 1.3818 in control against 1.3671 in treatment, medians 1.6099 and 1.2916, and pass proportion 0.5278 against 0.5098 with overlapping Wilson intervals.
-The per-model $n$ differ in the treatment arm because two treatment runs of \texttt{claude-haiku-5-5} were excluded (four of \texttt{claude-haiku-4-5}: two per arm).
+The per-model $n$ of \texttt{claude-haiku-5-5} differ between arms because six of its runs were excluded (treatment h55-14, -16, -20, -28; control h55-13, -17), leaving 18 control and 16 treatment runs; four \texttt{claude-haiku-4-5} runs were excluded, two per arm, leaving 18 and 18 (70 kept runs in total).
 The effect for \texttt{claude-haiku-4-5} exceeds that for \texttt{claude-haiku-5-5} by $0.1667 - (-0.0069) = 0.17$; this between-model contrast was not pre-registered and is not tested. Each model's interval contains the other model's point estimate, so the data do not distinguish the models.
 
 \subsection{Secondary outcomes and cost}
@@ -859,7 +860,7 @@ Experiment & Condition & Median Total Tokens & Median Messages & Median Latency 
 \begin{figure}[h]
 \centering
 \includegraphics[width=\linewidth]{figures/pass-rates.png}
-\caption{\small \textbf{Per-criterion pass rates.} Control vs.\ treatment across all three experiments.
+\caption{\small \textbf{Per-criterion pass rates.} Control vs.\ treatment across Experiments 1 to 3.
 Wilson 95\% confidence intervals shown. Criteria scoring 0/N in both groups are marked with
 $\dagger$. (Colors use the Okabe-Ito colorblind-safe palette.)}
 \label{fig:passrates}
