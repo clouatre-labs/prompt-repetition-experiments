@@ -316,7 +316,7 @@ plt.savefig(FIGS / "token-efficiency.png", dpi=150, bbox_inches="tight")
 plt.close()
 print("token-efficiency.png written")
 
-# ---- Figure 3: session length vs. token delta, per treatment run ----
+# ---- Figure 3: token impact vs. session length; sign follows turn reduction ----
 
 # One row per valid run, loaded from the logged data; nothing per-run is literal.
 crossover = {}
@@ -353,7 +353,7 @@ exp_display = {
     "exp3": "Exp 3 (no turn reduction)",
 }
 
-fig, ax = plt.subplots(figsize=(5.6, 3.3))
+fig, ax = plt.subplots(figsize=(5.6, 3.9))
 
 # y=0 reference line
 ax.axhline(y=0, color="#aaaaaa", linewidth=1.0, linestyle="--", zorder=0)
@@ -377,15 +377,17 @@ for exp, (_, _, _, (cx, cy)) in crossover.items():
         cx,
         cy,
         color=EXP_COLORS[exp],
-        s=160,
-        alpha=1.0,
+        s=220,
+        facecolors="none",
+        edgecolors=EXP_COLORS[exp],
+        linewidths=2,
         zorder=5,
         marker="D",
-        edgecolors="white",
-        linewidths=1.5,
     )
-    label_offset = (0, -18) if cy > 0 else (0, 12)
-    label_va = "top" if cy > 0 else "bottom"
+    # Label offsets keep every label off the points.
+    label_offset = {"exp1": (0, 12), "exp2": (14, 0), "exp3": (14, 0)}[exp]
+    label_ha = "center" if exp == "exp1" else "left"
+    label_va = "bottom" if exp == "exp1" else "center"
     ax.annotate(
         exp.replace("exp", "Exp "),
         xy=(cx, cy),
@@ -394,17 +396,16 @@ for exp, (_, _, _, (cx, cy)) in crossover.items():
         fontsize=8,
         fontweight="bold",
         color=EXP_COLORS[exp],
-        ha="center",
+        ha=label_ha,
         va=label_va,
     )
 
 ax.legend(
     fontsize=7,
-    loc="lower left",
-    framealpha=0.9,
-    ncol=1,
-    title="Small points: runs; diamonds: medians",
-    title_fontsize=6.5,
+    loc="upper center",
+    bbox_to_anchor=(0.5, -0.22),
+    frameon=False,
+    ncol=3,
 )
 
 ax.set_xlabel("Treatment session length (messages)", fontsize=8)
@@ -414,7 +415,7 @@ ax.tick_params(labelsize=7)
 all_msgs = [r["messages"] for (_, _, trt, _) in crossover.values() for r in trt]
 span = max(all_msgs) - min(all_msgs)
 ax.set_xlim(min(all_msgs) - 0.08 * span, max(all_msgs) + 0.08 * span)
-ax.set_title("Prompt repetition token impact vs. session length", fontsize=9)
+ax.set_title("Prompt repetition token impact and turn reduction", fontsize=9)
 ax.spines["top"].set_visible(False)
 ax.spines["right"].set_visible(False)
 
