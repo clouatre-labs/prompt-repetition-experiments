@@ -90,7 +90,7 @@ Of the 80 runs, 10 were excluded under the pre-registered rule (all `contaminati
 
 - Dataset concept DOI (all versions): [10.5281/zenodo.19696593](https://doi.org/10.5281/zenodo.19696593).
 - Version 1.1.0, the Exp5 pre-registration (published 2026-11-27 before the main run): [10.5281/zenodo.24611615](https://doi.org/10.5281/zenodo.24611615). The pre-registration is version 1.1.0 of the dataset record, not a separate record.
-- Version 1.2.0 (this release, 2026-11-28), the Exp5 main-run data (`outputs/`, `scores.json`, `analysis-output/`): a new version of the same record, not a separate record; its version DOI is assigned at deposit and listed in `CITATION.cff` afterwards.
+- Version 1.2.0 (this release, 2026-11-28), the Exp5 main-run data (`outputs/`, `scores.json`, `analysis-output/`): a new version of the same record, not a separate record; its version DOI is [10.5281/zenodo.24641406](https://doi.org/10.5281/zenodo.24641406).
 - Preprint: [10.5281/zenodo.20039271](https://doi.org/10.5281/zenodo.20039271).
 
 ## Reproducing Exp5
