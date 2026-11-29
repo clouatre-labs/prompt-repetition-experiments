@@ -195,7 +195,7 @@ delegates:
 
 treatment:
   method: verbatim_repetition  # instructions repeated x2
-  control_lengths_chars: [3399, 3800]  # exp2, exp3; exp1 instructions taken from goose-coder.yaml, length not recorded
+  control_lengths_chars: [3805, 3399, 3800]  # exp1, exp2, exp3
 \end{lstlisting}
 \end{figure}\addtocounter{figure}{-1}
 
@@ -629,7 +629,7 @@ The treatment condition repeats this block verbatim a second time.
 \centering
 \captionsetup{labelformat=empty,justification=raggedright,singlelinecheck=false}
 \caption{\small \textbf{Code Snippet 2.} Control prompt template. The treatment condition appends an identical copy immediately below. Sourced from
-\texttt{experiments/exp2-treesitter-synthesis/runner-prompt.md} and \texttt{experiments/exp3-kotlin-grammar/runner-prompt.md}; the Experiment~1 delegate instructions were taken from the orchestrator's \texttt{goose-coder.yaml} and their length was not recorded.}
+\texttt{experiments/exp2-treesitter-synthesis/runner-prompt.md} and \texttt{experiments/exp3-kotlin-grammar/runner-prompt.md}. The Experiment~1 instruction files are preserved only in the orchestrator's session log (dataset version 1.0.0, \texttt{experiments/exp1-fastmcp-refactor/raw/orchestrator.jsonl}), which records a control length of 3805 characters.}
 \label{lst:control-prompt}
 \begin{lstlisting}[language={},breaklines=true,columns=fullflexible]
 # Scout Research Agent
