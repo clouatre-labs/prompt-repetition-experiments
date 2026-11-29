@@ -370,14 +370,14 @@ In Experiment~2, they used 7.3\% more (703{,}993 vs.\ 755{,}144).
 In Experiment~3, they consumed 19.9\% more (41{,}880 vs.\ 50{,}220), over a median of 70 messages in control and 82 in treatment.
 The mean-based deltas point the same way in Exp1 and Exp3 (1{,}068{,}182 vs.\ 732{,}257, $-31.4\%$; 40{,}202 vs.\ 50{,}275, $+25.1\%$) but not in Exp2 (740{,}362 vs.\ 737{,}331, $-0.4\%$), so Exp2's sign depends on the statistic; Exp1 control has $n{=}4$ valid runs for both statistics.
 In Exp2 and Exp3 no turns were saved, so the doubled prompt added net input overhead.
-The sign of the token delta therefore follows session length (\autoref{fig:crossover}): in long sessions, turn savings dominate; in short sessions, prompt overhead dominates.
+The sign of the token delta therefore follows turn reduction (\autoref{fig:crossover}): in Exp1, where treatment sessions were shorter (median 138 against 196 control messages), turn savings dominate and every run consumed fewer tokens; in Exp2 and Exp3 no turns were saved, so the doubled prompt adds net input overhead, which in Exp2 is small enough that run-to-run variation flips its sign.
 Treatment agents in Exp3 still consumed more tokens because repeated instructions did not reduce the turn count: agents could not complete structurally unreachable criteria regardless of instruction emphasis.
 Per-criterion pass rates, token distributions and the resource table are in Appendix~\ref{app:part1resources}.
 
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.85\linewidth]{figures/session-length-crossover.png}
-\caption{\small \textbf{Prompt repetition token impact vs.\ session length.} Each small point is one treatment run; x-axis is treatment session length (messages), y-axis is token delta (\%, treatment vs.\ control median). Large markers are experiment medians (median treatment session length, median treatment delta). Token savings require turn reduction; pure overhead accrues when turn count is unchanged. (Colors use the Okabe-Ito colorblind-safe palette.)}
+\caption{\small \textbf{Prompt repetition token impact and turn reduction.} Each small point is one treatment run; x-axis is treatment session length (messages), y-axis is token delta (\%, treatment vs.\ control median). Large markers are experiment medians (median treatment session length, median treatment delta). Token savings require turn reduction; pure overhead accrues when turn count is unchanged. (Colors use the Okabe-Ito colorblind-safe palette.)}
 \label{fig:crossover}
 \end{figure}
 
@@ -392,7 +392,7 @@ Part~II is designed on these three requirements.
 
 The divergence from \citet{leviathan2025} has three interacting causes.
 Mechanism: their gains arise at prefill time because causal attention leaves early query tokens blind to later ones, whereas a system prompt remains fully attended throughout the session.
-By the time agents in Experiments~1 and~2 had exchanged 82 to 198 messages (median 138) and 106 to 158 messages (median 142) respectively, the duplicated instruction was a negligible fraction of accumulated context.
+By the time agents in Experiments~1 and~2 had exchanged 82 to 198 messages (median 138) and 106 to 158 messages (median 142) respectively, the duplicated instruction was a negligible fraction of accumulated context; Experiment~3, whose sessions ran 54 to 86 messages and saved no turns, still paid a 19.9\% median token overhead.
 Headroom: their gains concentrate where baseline accuracy is low, for example 21\% on NameIndex, whereas the pilot baselines sat at ceiling in Exp1--2 or at a structural floor in Exp3.
 Restatement: agents already restate and re-read instructions through the tool-loop context, analogous to the reasoning-model case where repetition adds little.
 Both calibration failures would have been excluded by headroom-first task selection, which Part~II adds.
@@ -412,7 +412,7 @@ Appendix~\ref{app:partIdesign} details the cap.
 \subsection{Design and pre-registration}
 \label{subsec:exp5design}
 
-Does a verbatim second copy of the task instructions improve the executable task-success score of LLM agents run without enabled reasoning effort on the PHP grammar scout task?\footnote{\url{https://github.com/clouatre-labs/aptu-coder/issues/1864}} Does the answer depend on the model?
+The registered research question is: does a verbatim second copy of the task instructions improve the executable task-success score of non-reasoning LLM agents on the PHP grammar scout task, and does the answer depend on the model?\footnote{\url{https://github.com/clouatre-labs/aptu-coder/issues/1864}} The registered term ``non-reasoning'' refers to the models being run without reasoning effort enabled; \texttt{claude-haiku-5-5} nevertheless emitted thinking blocks (next paragraph).
 The pre-registered hypothesis is no effect of verbatim instruction repetition on the executable task-success score, for each model; the test has no assumed direction.
 Two delegate models, \texttt{claude-haiku-4-5} and \texttt{claude-haiku-5-5}, are each crossed with the two arms.
 The per-model effect is the unit of analysis, and the difference between the two per-model effects is reported as an exploratory interaction.
@@ -827,7 +827,7 @@ The crossover point $L^*$ satisfies $p = \bar{c}(L^* - 1)$, giving $L^* \approx 
 For Experiment~3, $p \approx 950$ and $\bar{c} \approx 600$ tokens per message, from median totals of 41{,}880 and 50{,}220 tokens over 70 and 82 messages.
 Then $L^* \approx 950/600 + 1 \approx 2.6$ messages, well below the observed 70- and 82-message medians.
 Treatment agents still consumed more tokens because the turn-count assumption underlying $L^*$ does not hold under rubric-runner misalignment.
-The duplicated block is a negligible fraction of accumulated context by messages 82 to 198 (median 138) in Experiment~1 and 106 to 158 (median 142) in Experiment~2, the lengths reached by the treatment agents.
+The duplicated block is a negligible fraction of accumulated context by messages 82 to 198 (median 138) in Experiment~1 and 106 to 158 (median 142) in Experiment~2, the lengths reached by the treatment agents. Experiment~3, with treatment sessions of 54 to 86 messages and no turns saved, is the counter-example: its duplicate added a 19.9\% median overhead.
 
 \section{Part I Resource Usage and Pass Rates}
 \label{app:part1resources}
