@@ -368,6 +368,7 @@ As a secondary, exploratory outcome, we compare token and message counts between
 In Experiment~1, treatment agents consumed 30.6\% fewer total tokens than control (median 1{,}032{,}311 vs.\ 716{,}324).
 In Experiment~2, they used 7.3\% more (703{,}993 vs.\ 755{,}144).
 In Experiment~3, they consumed 19.9\% more (41{,}880 vs.\ 50{,}220), over a median of 70 messages in control and 82 in treatment.
+The mean-based deltas point the same way in Exp1 and Exp3 (1{,}068{,}182 vs.\ 732{,}257, $-31.4\%$; 40{,}202 vs.\ 50{,}275, $+25.1\%$) but not in Exp2 (740{,}362 vs.\ 737{,}331, $-0.4\%$), so Exp2's sign depends on the statistic; Exp1 control has $n{=}4$ valid runs for both statistics.
 In Exp2 and Exp3 no turns were saved, so the doubled prompt added net input overhead.
 The sign of the token delta therefore follows session length (\autoref{fig:crossover}): in long sessions, turn savings dominate; in short sessions, prompt overhead dominates.
 Treatment agents in Exp3 still consumed more tokens because repeated instructions did not reduce the turn count: agents could not complete structurally unreachable criteria regardless of instruction emphasis.
@@ -376,7 +377,7 @@ Per-criterion pass rates, token distributions and the resource table are in Appe
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.85\linewidth]{figures/session-length-crossover.png}
-\caption{\small \textbf{Prompt repetition token impact vs.\ session length.} Each point is one experiment; x-axis is mean control session length (messages), y-axis is token delta (\%, treatment vs.\ control), point size scales with mean control token volume. Turn delta is annotated below each point. Token savings require turn reduction; pure overhead accrues when turn count is unchanged. (Colors use the Okabe-Ito colorblind-safe palette.)}
+\caption{\small \textbf{Prompt repetition token impact vs.\ session length.} Each small point is one treatment run; x-axis is treatment session length (messages), y-axis is token delta (\%, treatment vs.\ control median). Large markers are experiment medians (median treatment session length, median treatment delta). Token savings require turn reduction; pure overhead accrues when turn count is unchanged. (Colors use the Okabe-Ito colorblind-safe palette.)}
 \label{fig:crossover}
 \end{figure}
 
@@ -391,7 +392,7 @@ Part~II is designed on these three requirements.
 
 The divergence from \citet{leviathan2025} has three interacting causes.
 Mechanism: their gains arise at prefill time because causal attention leaves early query tokens blind to later ones, whereas a system prompt remains fully attended throughout the session.
-By the time agents in Experiments~1 and~2 had exchanged 140--200 messages, the duplicated instruction was a negligible fraction of accumulated context.
+By the time agents in Experiments~1 and~2 had exchanged 82 to 198 messages (median 138) and 106 to 158 messages (median 142) respectively, the duplicated instruction was a negligible fraction of accumulated context.
 Headroom: their gains concentrate where baseline accuracy is low, for example 21\% on NameIndex, whereas the pilot baselines sat at ceiling in Exp1--2 or at a structural floor in Exp3.
 Restatement: agents already restate and re-read instructions through the tool-loop context, analogous to the reasoning-model case where repetition adds little.
 Both calibration failures would have been excluded by headroom-first task selection, which Part~II adds.
@@ -826,7 +827,7 @@ The crossover point $L^*$ satisfies $p = \bar{c}(L^* - 1)$, giving $L^* \approx 
 For Experiment~3, $p \approx 950$ and $\bar{c} \approx 600$ tokens per message, from median totals of 41{,}880 and 50{,}220 tokens over 70 and 82 messages.
 Then $L^* \approx 950/600 + 1 \approx 2.6$ messages, well below the observed 70- and 82-message medians.
 Treatment agents still consumed more tokens because the turn-count assumption underlying $L^*$ does not hold under rubric-runner misalignment.
-The duplicated block is a negligible fraction of accumulated context by messages 140--200, the length reached in Experiments~1 and~2.
+The duplicated block is a negligible fraction of accumulated context by messages 82 to 198 (median 138) in Experiment~1 and 106 to 158 (median 142) in Experiment~2, the lengths reached by the treatment agents.
 
 \section{Part I Resource Usage and Pass Rates}
 \label{app:part1resources}

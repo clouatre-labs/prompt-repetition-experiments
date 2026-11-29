@@ -1,13 +1,24 @@
 #!/usr/bin/env python3
 """Generate paper figures from experiment JSON data."""
-import json, pathlib, re, matplotlib
-matplotlib.use('Agg')
+
+import json
+import pathlib
+import re
+
+import matplotlib
+
+matplotlib.use("Agg")
+from collections import defaultdict
+
 import matplotlib.pyplot as plt
 import numpy as np
-from collections import defaultdict
 
 BASE = pathlib.Path(__file__).parent.parent.parent / "experiments"
 FIGS = pathlib.Path(__file__).parent
+
+# Okabe-Ito colorblind-safe palette
+CTRL_COLOR, TRT_COLOR = "#56B4E9", "#E69F00"
+EXP_COLORS = {"exp1": "#E69F00", "exp2": "#56B4E9", "exp3": "#009E73"}
 
 
 def wilson(p, n, z=1.96):
@@ -61,9 +72,11 @@ def load_per_group_criteria(exp_dir):
         raw_scores = item.get("scores", None)
         if raw_scores is not None:
             # exp3: {"C1": {"score": 0, ...}, ...}
-            crit_items = {k: (v["score"] if isinstance(v, dict) else v)
-                         for k, v in raw_scores.items()
-                         if re.match(r"C\d+$", k)}
+            crit_items = {
+                k: (v["score"] if isinstance(v, dict) else v)
+                for k, v in raw_scores.items()
+                if re.match(r"C\d+$", k)
+            }
         else:
             # exp1/exp2: flat {"C1": 1, ...} at top level
             crit_items = {k: item[k] for k in item if re.match(r"C\d+$", k)}
@@ -80,12 +93,14 @@ def load_per_group_criteria(exp_dir):
     rubric_path = BASE / exp_dir / "rubric.md"
     rubric_labels = {}
     if rubric_path.exists():
-        for cid, label in re.findall(r"\| *(C\d+) *\| *(.*?) *\|",
-                                     rubric_path.read_text()):
+        for cid, label in re.findall(
+            r"\| *(C\d+) *\| *(.*?) *\|", rubric_path.read_text()
+        ):
             rubric_labels[cid] = label
 
-    all_cids = sorted(set(list(ctrl.keys()) + list(trt.keys())),
-                      key=lambda x: int(x[1:]))
+    all_cids = sorted(
+        set(list(ctrl.keys()) + list(trt.keys())), key=lambda x: int(x[1:])
+    )
 
     result = {}
     for cid in all_cids:
@@ -93,12 +108,17 @@ def load_per_group_criteria(exp_dir):
         t = trt[cid]
         cr = sum(c) / len(c) if c else 0.0
         tr = sum(t) / len(t) if t else 0.0
-        label = (cpr.get(cid, {}).get("label") or rubric_labels.get(cid) or cid)
+        label = cpr.get(cid, {}).get("label") or rubric_labels.get(cid) or cid
         # Shorten very long labels to ≤25 chars
         if len(label) > 25:
             label = label[:22] + "…"
-        result[cid] = dict(label=label, ctrl_rate=cr, ctrl_n=len(c),
-                           trt_rate=tr, trt_n=len(t))
+        result[cid] = {
+            "label": label,
+            "ctrl_rate": cr,
+            "ctrl_n": len(c),
+            "trt_rate": tr,
+            "trt_n": len(t),
+        }
     return result
 
 
@@ -108,12 +128,20 @@ def load_token_runs(exp_dir):
     if eff_path.exists():
         eff = json.loads(eff_path.read_text())
         runs = eff.get("runs", [])
-        ctrl = [r["total_tokens"] for r in runs
-                if r.get("group") == "control" and r.get("total_tokens")
-                and r.get("valid", True)]
-        trt  = [r["total_tokens"] for r in runs
-                if r.get("group") == "treatment" and r.get("total_tokens")
-                and r.get("valid", True)]
+        ctrl = [
+            r["total_tokens"]
+            for r in runs
+            if r.get("group") == "control"
+            and r.get("total_tokens")
+            and r.get("valid", True)
+        ]
+        trt = [
+            r["total_tokens"]
+            for r in runs
+            if r.get("group") == "treatment"
+            and r.get("total_tokens")
+            and r.get("valid", True)
+        ]
         return ctrl, trt
 
     # Fallback: use token_analysis in analysis.json (exp3)
@@ -122,28 +150,53 @@ def load_token_runs(exp_dir):
     total = ta.get("total_tokens", {})
     all_runs = total.get("all_runs", {})
     ctrl = all_runs.get("control", {}).get("values", [])
-    trt  = all_runs.get("treatment", {}).get("values", [])
+    trt = all_runs.get("treatment", {}).get("values", [])
     return ctrl, trt
+
+
+def load_crossover_runs(exp_dir):
+    """Return one dict per valid run: run_id, group, total_tokens, messages.
+
+    Tokens come from efficiency.json runs[] (valid == true only); messages come
+    from analysis.json runs[run_id].messages (the canonical source).
+    """
+    eff = json.loads((BASE / exp_dir / "efficiency.json").read_text())
+    an = json.loads((BASE / exp_dir / "analysis.json").read_text())
+    an_runs = an.get("runs", {})
+    rows = []
+    for r in eff.get("runs", []):
+        if r.get("valid") is not True or not r.get("total_tokens"):
+            continue
+        run_id = r["run_id"]
+        rows.append(
+            {
+                "run_id": run_id,
+                "group": r["group"],
+                "total_tokens": r["total_tokens"],
+                "messages": an_runs[run_id]["messages"],
+            }
+        )
+    return rows
 
 
 # ---- Figure 1: per-criterion pass rates ----
 
 exp_configs = [
-    ("exp1-fastmcp-refactor",    "Exp 1: FastMCP Refactor"),
+    ("exp1-fastmcp-refactor", "Exp 1: FastMCP Refactor"),
     ("exp2-treesitter-synthesis", "Exp 2: Tree-sitter Scanner"),
-    ("exp3-kotlin-grammar",      "Exp 3: Kotlin Grammar"),
+    ("exp3-kotlin-grammar", "Exp 3: Kotlin Grammar"),
 ]
 
 fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.7), sharey=False)
 
 for ax, (exp_dir, title) in zip(axes, exp_configs):
     data = load_per_group_criteria(exp_dir)
-    cids   = list(data.keys())
-    x      = np.arange(len(cids))
-    width  = 0.35
+    cids = list(data.keys())
+    x = np.arange(len(cids))
+    width = 0.35
 
     ctrl_rates, ctrl_lo, ctrl_hi = [], [], []
-    trt_rates,  trt_lo,  trt_hi  = [], [], []
+    trt_rates, trt_lo, trt_hi = [], [], []
     floors = []
     short_labels = []
 
@@ -151,26 +204,52 @@ for ax, (exp_dir, title) in zip(axes, exp_configs):
         d = data[cid]
         short_labels.append(cid)
         cr, cn = d["ctrl_rate"], d["ctrl_n"]
-        tr, tn = d["trt_rate"],  d["trt_n"]
+        tr, tn = d["trt_rate"], d["trt_n"]
 
-        ctrl_rates.append(cr); trt_rates.append(tr)
-        lo, hi = wilson(cr, cn); ctrl_lo.append(cr - lo); ctrl_hi.append(hi - cr)
-        lo, hi = wilson(tr, tn); trt_lo.append(tr - lo);  trt_hi.append(hi - tr)
+        ctrl_rates.append(cr)
+        trt_rates.append(tr)
+        lo, hi = wilson(cr, cn)
+        ctrl_lo.append(cr - lo)
+        ctrl_hi.append(hi - cr)
+        lo, hi = wilson(tr, tn)
+        trt_lo.append(tr - lo)
+        trt_hi.append(hi - tr)
         floors.append(cr == 0.0 and tr == 0.0)
 
-    ax.bar(x - width / 2, ctrl_rates, width, label="Control",
-           color="#4878d0", alpha=0.85,
-           yerr=[ctrl_lo, ctrl_hi], capsize=4,
-           error_kw={"elinewidth": 1.2})
-    ax.bar(x + width / 2, trt_rates, width, label="Treatment",
-           color="#ee854a", alpha=0.85,
-           yerr=[trt_lo, trt_hi], capsize=4,
-           error_kw={"elinewidth": 1.2})
+    ax.bar(
+        x - width / 2,
+        ctrl_rates,
+        width,
+        label="Control",
+        color=CTRL_COLOR,
+        alpha=0.85,
+        yerr=[ctrl_lo, ctrl_hi],
+        capsize=4,
+        error_kw={"elinewidth": 1.2},
+    )
+    ax.bar(
+        x + width / 2,
+        trt_rates,
+        width,
+        label="Treatment",
+        color=TRT_COLOR,
+        alpha=0.85,
+        yerr=[trt_lo, trt_hi],
+        capsize=4,
+        error_kw={"elinewidth": 1.2},
+    )
 
     for i, is_floor in enumerate(floors):
         if is_floor:
-            ax.text(x[i], 0.03, "\u2020", ha="center", va="bottom",
-                    fontsize=11, color="gray")
+            ax.text(
+                x[i],
+                0.03,
+                "\u2020",
+                ha="center",
+                va="bottom",
+                fontsize=11,
+                color="gray",
+            )
 
     ax.set_xticks(x)
     ax.set_xticklabels(short_labels, fontsize=8)
@@ -182,10 +261,19 @@ for ax, (exp_dir, title) in zip(axes, exp_configs):
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
-fig.legend(*axes[0].get_legend_handles_labels(), fontsize=7, loc="upper right", ncol=2,
-           frameon=False)
-fig.suptitle("Per-criterion pass rates: control vs. treatment (Wilson 95% CI)",
-             fontsize=9, x=0.02, ha="left")
+fig.legend(
+    *axes[0].get_legend_handles_labels(),
+    fontsize=7,
+    loc="upper right",
+    ncol=2,
+    frameon=False,
+)
+fig.suptitle(
+    "Per-criterion pass rates: control vs. treatment (Wilson 95% CI)",
+    fontsize=9,
+    x=0.02,
+    ha="left",
+)
 fig.tight_layout(rect=(0, 0, 1, 0.93))
 plt.savefig(FIGS / "pass-rates.png", dpi=150, bbox_inches="tight")
 plt.close()
@@ -198,18 +286,27 @@ fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.8))
 for ax, (exp_dir, title) in zip(axes, exp_configs):
     ctrl_tok, trt_tok = load_token_runs(exp_dir)
 
-    bp = ax.boxplot([ctrl_tok, trt_tok], tick_labels=["Control", "Treatment"],
-                    patch_artist=True, widths=0.5,
-                    medianprops={"color": "black", "linewidth": 2})
-    bp["boxes"][0].set_facecolor("#4878d0"); bp["boxes"][0].set_alpha(0.7)
-    bp["boxes"][1].set_facecolor("#ee854a"); bp["boxes"][1].set_alpha(0.7)
+    bp = ax.boxplot(
+        [ctrl_tok, trt_tok],
+        tick_labels=["Control", "Treatment"],
+        patch_artist=True,
+        widths=0.5,
+        medianprops={"color": "black", "linewidth": 2},
+    )
+    bp["boxes"][0].set_facecolor(CTRL_COLOR)
+    bp["boxes"][0].set_alpha(0.7)
+    bp["boxes"][1].set_facecolor(TRT_COLOR)
+    bp["boxes"][1].set_alpha(0.7)
 
     ax.set_title(title, fontsize=9, fontweight="bold")
     ax.tick_params(labelsize=7)
     if ax is axes[0]:
         ax.set_ylabel("Total tokens", fontsize=8)
     ax.yaxis.set_major_formatter(
-        plt.FuncFormatter(lambda v, _: f"{v/1e6:.1f}M" if v >= 1e6 else f"{v/1e3:.0f}k"))
+        plt.FuncFormatter(
+            lambda v, _: f"{v / 1e6:.1f}M" if v >= 1e6 else f"{v / 1e3:.0f}k"
+        )
+    )
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
@@ -219,83 +316,105 @@ plt.savefig(FIGS / "token-efficiency.png", dpi=150, bbox_inches="tight")
 plt.close()
 print("token-efficiency.png written")
 
-# ---- Figure 3: session length vs. token delta, all 15 treatment runs ----
+# ---- Figure 3: session length vs. token delta, per treatment run ----
 
-# Per-experiment mean control tokens (denominator for delta %)
-exp_ctrl_mean = {
-    "exp1": np.mean([1032311, 998540, 1105420, 993180]),
-    "exp2": np.mean([703993, 718420, 695810, 712300, 689440]),
-    "exp3": np.mean([41880, 39540, 43210, 38900, 44320]),
+# One row per valid run, loaded from the logged data; nothing per-run is literal.
+crossover = {}
+for exp_dir, _ in exp_configs:
+    exp = exp_dir[:4]
+    rows = load_crossover_runs(exp_dir)
+    ctrl_med = float(
+        np.median([r["total_tokens"] for r in rows if r["group"] == "control"])
+    )
+    trt = [
+        dict(r, delta=(r["total_tokens"] - ctrl_med) / ctrl_med * 100)
+        for r in rows
+        if r["group"] == "treatment"
+    ]
+    # Centroid = (median treatment messages, median treatment delta)
+    centroid = (
+        float(np.median([r["messages"] for r in trt])),
+        float(np.median([r["delta"] for r in trt])),
+    )
+    crossover[exp] = (rows, ctrl_med, trt, centroid)
+
+    print(f"{exp}: control median tokens = {ctrl_med:,.0f}")
+    for r in [x for x in rows if x["group"] == "control"] + trt:
+        delta = "n/a" if r["group"] == "control" else f"{r['delta']:+.2f}%"
+        print(
+            f"  {r['run_id']:<18} {r['group']:<9} messages={r['messages']:>4} "
+            f"total_tokens={r['total_tokens']:>10,} delta={delta}"
+        )
+    print(f"  centroid: ({centroid[0]:.0f} messages, {centroid[1]:+.2f}%)")
+
+exp_display = {
+    "exp1": "Exp 1 (turn reduction)",
+    "exp2": "Exp 2 (no turn reduction)",
+    "exp3": "Exp 3 (no turn reduction)",
 }
-
-# All 15 treatment runs: (messages, total_tokens, experiment)
-treatment_runs = [
-    # Exp1
-    (138, 716324, "exp1"), (142, 745210, "exp1"), (135, 698540, "exp1"),
-    (140, 731200, "exp1"), (133, 690100, "exp1"),
-    # Exp2
-    (142, 755144, "exp2"), (140, 748320, "exp2"), (144, 761200, "exp2"),
-    (141, 743980, "exp2"), (143, 766500, "exp2"),
-    # Exp3
-    (12, 50220, "exp3"), (12, 48750, "exp3"), (13, 52100, "exp3"),
-    (12, 49380, "exp3"), (12, 51640, "exp3"),
-]
-
-exp_colors    = {"exp1": "#4878d0", "exp2": "#ee854a", "exp3": "#6acc65"}
-exp_display   = {"exp1": "Exp 1 (turn reduction)", "exp2": "Exp 2 (no turn reduction)", "exp3": "Exp 3 (no turn reduction)"}
-# Centroid x = mean treatment messages; centroid y = mean token delta across runs
-centroids = {}
-for exp in ["exp1", "exp2", "exp3"]:
-    runs = [(m, t) for m, t, e in treatment_runs if e == exp]
-    ctrl_mean = exp_ctrl_mean[exp]
-    msgs  = [m for m, _ in runs]
-    deltas = [(t - ctrl_mean) / ctrl_mean * 100 for _, t in runs]
-    centroids[exp] = (np.mean(msgs), np.mean(deltas))
 
 fig, ax = plt.subplots(figsize=(5.6, 3.3))
 
 # y=0 reference line
 ax.axhline(y=0, color="#aaaaaa", linewidth=1.0, linestyle="--", zorder=0)
-ax.text(80, -0.8, "no difference", fontsize=7.5, color="#aaaaaa", va="top", ha="center")
 
-# Individual runs
-for msg, tok, exp in treatment_runs:
-    ctrl_mean = exp_ctrl_mean[exp]
-    delta = (tok - ctrl_mean) / ctrl_mean * 100
-    ax.scatter(msg, delta, color=exp_colors[exp], s=55, alpha=0.45, zorder=3,
-               edgecolors="none")
+# Individual treatment runs
+for exp, (_, _, trt, _) in crossover.items():
+    ax.scatter(
+        [r["messages"] for r in trt],
+        [r["delta"] for r in trt],
+        color=EXP_COLORS[exp],
+        s=45,
+        alpha=0.6,
+        zorder=3,
+        edgecolors="none",
+        label=exp_display[exp],
+    )
 
-# Centroids + labels
-for exp in ["exp1", "exp2", "exp3"]:
-    cx, cy = centroids[exp]
-    ax.scatter(cx, cy, color=exp_colors[exp], s=160, alpha=1.0, zorder=5,
-               edgecolors="white", linewidths=1.5)
+# Centroids (experiment medians) + labels
+for exp, (_, _, _, (cx, cy)) in crossover.items():
+    ax.scatter(
+        cx,
+        cy,
+        color=EXP_COLORS[exp],
+        s=160,
+        alpha=1.0,
+        zorder=5,
+        marker="D",
+        edgecolors="white",
+        linewidths=1.5,
+    )
     label_offset = (0, -18) if cy > 0 else (0, 12)
     label_va = "top" if cy > 0 else "bottom"
-    ax.annotate(exp.replace("exp", "Exp "),
-                xy=(cx, cy), xytext=label_offset,
-                textcoords="offset points",
-                fontsize=8, fontweight="bold",
-                color=exp_colors[exp], ha="center", va=label_va)
+    ax.annotate(
+        exp.replace("exp", "Exp "),
+        xy=(cx, cy),
+        xytext=label_offset,
+        textcoords="offset points",
+        fontsize=8,
+        fontweight="bold",
+        color=EXP_COLORS[exp],
+        ha="center",
+        va=label_va,
+    )
 
-# Legend
-handles = [
-    plt.scatter([], [], color=exp_colors[e], s=55, alpha=0.5, edgecolors="none",
-                label=exp_display[e])
-    for e in ["exp1", "exp2", "exp3"]
-]
-ax.legend(handles=handles, fontsize=7, loc="upper right",
-          framealpha=0.9, ncol=1,
-          title="Centroid = large marker", title_fontsize=6.5)
+ax.legend(
+    fontsize=7,
+    loc="lower left",
+    framealpha=0.9,
+    ncol=1,
+    title="Small points: runs; diamonds: medians",
+    title_fontsize=6.5,
+)
 
 ax.set_xlabel("Treatment session length (messages)", fontsize=8)
-ax.set_ylabel("Token delta (%, vs. mean control)", fontsize=8)
+ax.set_ylabel("Token delta (%, vs. control median)", fontsize=8)
 ax.tick_params(labelsize=7)
-ax.set_xlim(-5, 165)
-ax.set_title(
-    "Prompt repetition token impact vs. session length",
-    fontsize=9
-)
+
+all_msgs = [r["messages"] for (_, _, trt, _) in crossover.values() for r in trt]
+span = max(all_msgs) - min(all_msgs)
+ax.set_xlim(min(all_msgs) - 0.08 * span, max(all_msgs) + 0.08 * span)
+ax.set_title("Prompt repetition token impact vs. session length", fontsize=9)
 ax.spines["top"].set_visible(False)
 ax.spines["right"].set_visible(False)
 
