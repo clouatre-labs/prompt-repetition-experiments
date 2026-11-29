@@ -11,11 +11,14 @@ url: https://clouatre.ca/posts/prompt-repetition-agent-evaluation/
 license: Apache-2.0
 date-released: "2026-11-28"
 # Latest release: v1.2.0 (2026-11-28), the Exp5 main-run data (outputs/, scores.json,
-# analysis-output/). Its version DOI is assigned by Zenodo at deposit and is added below then.
+# analysis-output/).
 identifiers:
   - type: doi
     value: 10.5281/zenodo.19696593
     description: Zenodo dataset DOI (concept, all versions)
+  - type: doi
+    value: 10.5281/zenodo.24641406
+    description: Zenodo dataset version 1.2.0 (Exp5 main-run data, deposited 2026-11-28)
   - type: doi
     value: 10.5281/zenodo.24611615
     description: Zenodo dataset version 1.1.0 (Exp5 pre-registration, deposited 2026-11-27 before the main run)
